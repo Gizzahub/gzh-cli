@@ -1,0 +1,35 @@
+ci:
+  profiles:
+    check:
+      description: Run the local formatting, Markdown, lint, and coverage checks
+      timeout: 30m
+      steps:
+        - name: format
+          run: make format-check
+        - name: markdown
+          run: make format-md-check
+          depends_on: [format]
+        - name: markdown-tool-contract
+          run: make mdformat-install-test
+          depends_on: [markdown]
+        - name: markdown-selector
+          run: make markdown-selector-test
+          depends_on: [markdown-tool-contract]
+        - name: lint
+          run: make lint-check
+          depends_on: [markdown-selector]
+        - name: test
+          run: make test
+          depends_on: [lint]
+    github-test:
+      description: Compile packages and test targets, then run race tests with coverage
+      timeout: 18m
+      steps:
+        - name: build
+          run: go build -v ./...
+        - name: compile-tests
+          run: go test -run '^$' ./...
+          depends_on: [build]
+        - name: race-tests
+          run: go test -race "-coverprofile=coverage-${GZH_COVERAGE_OS:-local}.out" -covermode=atomic ./...
+          depends_on: [compile-tests]

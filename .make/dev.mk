@@ -67,7 +67,8 @@ logs:                         ## show recent log files
 # mutates ~/.local to every pre-commit run and every integration would have been
 # the larger defect. mdformat now installs into bin/tools like every other pinned
 # tool; see the comment above MDFORMAT in .make/tools.mk.
-check: format-check format-md-check mdformat-install-test markdown-selector-test lint-check test ## pre-commit gate: format + markdown + lint + test (non-mutating)
+check: ## pre-commit gate: format + markdown + lint + test (non-mutating)
+	dva ci check
 	@echo -e "$(GREEN)✅ check passed - formatting, markdown, lint and tests are clean$(RESET)"
 
 dev: fmt lint-check test ## run standard development workflow (format, lint, test)
