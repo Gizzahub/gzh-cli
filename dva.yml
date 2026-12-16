@@ -49,6 +49,7 @@ ci:
       - uses: race-tests
         depends_on: [compile-tests]
   full:
+    admission: {mode: when-policy-configured, class: heavy, priority: background, wait_timeout: 5m}
     description: Complete legacy local and integration quality gates
     timeout: 40m
     max_parallel: 1
