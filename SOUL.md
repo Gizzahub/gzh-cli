@@ -106,4 +106,4 @@ ______________________________________________________________________
 
 - [README.md](README.md) — 제품 소개·설치·기능
 - [CLAUDE.md](CLAUDE.md) — AI 에이전트 실행 매뉴얼
-- [gzh-cli-gitforge/docs/00-product/](../gzh-cli-gitforge/docs/00-product/) — 제품급 vision 문서의 예시
+- [gzh-cli-gitforge/docs/00-product/](https://github.com/Gizzahub/gzh-cli-gitforge/tree/master/docs/00-product) — 제품급 vision 문서의 예시
