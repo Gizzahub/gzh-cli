@@ -34,22 +34,15 @@ Core principle: Interface-driven design with direct constructors. External libra
 
 ______________________________________________________________________
 
-## Top 10 Commands
+## Development entry points
 
-| Command                     | Purpose                                                | When to Use             |
-| --------------------------- | ------------------------------------------------------ | ----------------------- |
-| `make bootstrap`            | One-time setup                                         | First time only         |
-| `make fmt && make lint`     | Format + lint                                          | Before every commit     |
-| `make test`                 | All tests                                              | Pre-commit validation   |
-| `make build`                | Build `gz` binary                                      | After changes           |
-| `make install`              | Install to `~/.local/share/ce/bin` (`BINDIR` override) | Local testing           |
-| `make cover`                | Coverage report                                        | Check coverage          |
-| `make generate-mocks`       | Generate test mocks                                    | After interface changes |
-| `go test ./cmd/{module} -v` | Test specific module                                   | Focused testing         |
-| `make clean`                | Clean artifacts                                        | Fresh start             |
-| `make dev`                  | Quick dev cycle                                        | Rapid iteration         |
+Use the [build targets](.make/build.mk) for bootstrap and installation.
+For source changes, run the pre-commit `check` target in the
+[development rules](.make/dev.mk). The [CI declaration](dva.yml) defines
+the checks and their ordering. Keep the documentation-only exception above.
 
-______________________________________________________________________
+See [test targets](.make/test.mk) for coverage and [tooling](.make/tools.mk)
+for mock generation after interface changes.
 
 ## Absolute Rules (DO/DON'T)
 
@@ -57,7 +50,6 @@ ______________________________________________________________________
 
 - ✅ Read `cmd/AGENTS_COMMON.md` before ANY modification
 - ✅ Read `cmd/{module}/AGENTS.md` for module-specific rules
-- ✅ Run `make fmt && make lint` before every commit
 - ✅ Use Korean comments for new code
 - ✅ Maintain 80%+ test coverage for core logic
 - ✅ Check wrapper vs library decision (see Context Docs)
@@ -67,7 +59,6 @@ ______________________________________________________________________
 - ❌ Use binary name `gzh-cli` (correct: `gz`)
 - ❌ Over-engineer (see `cmd/AGENTS_COMMON.md`)
 - ❌ Skip reading AGENTS.md files
-- ❌ Commit without fmt + lint + test
 - ❌ Modify core logic in wrappers (use external libraries)
 
 ______________________________________________________________________
@@ -100,10 +91,9 @@ ______________________________________________________________________
    - ⚠️ Breaks separation of concerns
    - ✅ Core logic → External library, Integration → Wrapper
 
-1. **Skipping `make fmt && make lint` before commit**
+1. **Skipping pre-commit verification**
 
-   - ⚠️ CI will fail
-   - ✅ Run before every commit
+   - Follow [development entry points](#development-entry-points) before committing.
 
 ______________________________________________________________________
 
