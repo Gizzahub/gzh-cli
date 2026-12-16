@@ -1,4 +1,75 @@
 ci:
+  contract: standard
+  checks:
+    go-vet:
+      run: go vet ./...
+    staged-diff:
+      run: git diff --cached --check
+    format:
+      run: make format-check
+    markdown:
+      run: make format-md-check
+    markdown-tool-contract:
+      run: make mdformat-install-test
+    markdown-selector:
+      run: make markdown-selector-test
+    lint:
+      run: make lint-check
+    test:
+      run: make test
+    strict-context:
+      run: /bin/bash -o pipefail -c 'dva manifest --json | ce validate context . --dva-manifest - --strict --json'
+    build:
+      run: go build -v ./...
+    compile-tests:
+      run: go test -run '^$' ./...
+    race-tests:
+      run: go test -race "-coverprofile=coverage-${GZH_COVERAGE_OS:-local}.out" -covermode=atomic ./...
+  dev:
+    description: Fast local Go static analysis
+    timeout: 5m
+    max_parallel: 1
+    steps:
+      - uses: go-vet
+  commit:
+    description: Fast commit candidate checks for Go analysis and staged whitespace
+    timeout: 5m
+    max_parallel: 1
+    steps:
+      - uses: go-vet
+      - uses: staged-diff
+  integrate:
+    description: Integration candidate build, test compilation, and race coverage checks
+    timeout: 18m
+    max_parallel: 1
+    steps:
+      - uses: build
+      - uses: compile-tests
+        depends_on: [build]
+      - uses: race-tests
+        depends_on: [compile-tests]
+  full:
+    description: Complete legacy local and integration quality gates
+    timeout: 40m
+    max_parallel: 1
+    steps:
+      - uses: format
+      - uses: markdown
+        depends_on: [format]
+      - uses: markdown-tool-contract
+        depends_on: [markdown]
+      - uses: markdown-selector
+        depends_on: [markdown-tool-contract]
+      - uses: lint
+        depends_on: [markdown-selector]
+      - uses: test
+        depends_on: [lint]
+      - uses: build
+        depends_on: [test]
+      - uses: compile-tests
+        depends_on: [build]
+      - uses: race-tests
+        depends_on: [compile-tests]
   profiles:
     check:
       description: Run the local formatting, Markdown, lint, and coverage checks
@@ -33,3 +104,9 @@ ci:
         - name: race-tests
           run: go test -race "-coverprofile=coverage-${GZH_COVERAGE_OS:-local}.out" -covermode=atomic ./...
           depends_on: [compile-tests]
+    context:
+      description: Optional strict local DVA manifest context validation; requires ce on PATH
+      timeout: 2m
+      max_parallel: 1
+      steps:
+        - uses: strict-context

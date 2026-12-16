@@ -39,7 +39,15 @@ ______________________________________________________________________
 Use the [build targets](.make/build.mk) for bootstrap and installation.
 For source changes, run the pre-commit `check` target in the
 [development rules](.make/dev.mk). The [CI declaration](dva.yml) defines
-the checks and their ordering. Keep the documentation-only exception above.
+the checks and their ordering. Its standard entrypoints are `dev` (fast Go
+static analysis), `commit` (Go analysis and staged whitespace checks),
+`integrate` (the integration candidate build and race checks), and `full` (the
+explicit complete legacy and integration gate); none implicitly includes
+another. The optional `check` and `github-test` profiles preserve existing
+callers. `check` remains the pre-commit gate documented above. The optional
+`context` profile runs strict DVA manifest context validation and requires `ce`
+on `PATH`; it is not a remote CI prerequisite. Keep the documentation-only
+exception above.
 
 See [test targets](.make/test.mk) for coverage and [tooling](.make/tools.mk)
 for mock generation after interface changes.
