@@ -41,7 +41,10 @@ def main():
                AWS_EC2_METADATA_DISABLED="true", GOENV="off", GOTOOLCHAIN="local", GOWORK="off",
                GOMAXPROCS="2", GOFLAGS="-p=2", CGO_ENABLED="0")
     native = json.loads(subprocess.check_output(["go", "env", "-json", "GOOS", "GOARCH", "GOVERSION"], env=env))
-    if native["GOOS"] + "-" + native["GOARCH"] != cohort or native["GOVERSION"] != "go1.27.4":
+    directives = (root / "go.mod").read_text(encoding="utf-8").splitlines()
+    pins = [line.split("//", 1)[0].split() for line in directives]
+    toolchains = [fields[1] for fields in pins if len(fields) == 2 and fields[0] == "toolchain"]
+    if native["GOOS"] + "-" + native["GOARCH"] != cohort or toolchains != [native["GOVERSION"]]:
         raise RuntimeError("runner does not match the pinned native cohort/toolchain")
     artifacts = root / "tmp/core-coverage-artifacts"
     artifacts.mkdir(parents=True)

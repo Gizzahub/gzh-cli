@@ -2,7 +2,7 @@ module github.com/gizzahub/gzh-cli
 
 go 1.26.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/Gizzahub/gzh-cli-quality v0.2.2
