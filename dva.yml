@@ -3,6 +3,7 @@ ci:
   checks:
     go-vet:
       run: go vet ./...
+      environment: {GOMAXPROCS: "1", GOFLAGS: "-p=1", MAKEFLAGS: "-j1"}
     staged-diff:
       run: git diff --cached --check
     format:
@@ -26,12 +27,16 @@ ci:
     race-tests:
       run: go test -race "-coverprofile=coverage-${GZH_COVERAGE_OS:-local}.out" -covermode=atomic ./...
   dev:
+    admission: {mode: when-policy-configured, class: light, priority: interactive, wait_timeout: 5m}
+    tool_jobs: 1
     description: Fast local Go static analysis
     timeout: 5m
     max_parallel: 1
     steps:
       - uses: go-vet
   commit:
+    admission: {mode: when-policy-configured, class: light, priority: interactive, wait_timeout: 5m}
+    tool_jobs: 1
     description: Fast commit candidate checks for Go analysis and staged whitespace
     timeout: 5m
     max_parallel: 1
