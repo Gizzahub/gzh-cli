@@ -149,8 +149,8 @@ func TestGitHubAPI(t *testing.T) {
 - Common Guidelines: `cmd/AGENTS_COMMON.md`
 - Git module: `cmd/git/AGENTS.md`
 - IDE module: `cmd/ide/AGENTS.md`
-- Quality module: `cmd/quality/AGENTS.md`
-- 15 modules total - see `cmd/*/AGENTS.md`
+- Quality integration: [CLI wrapper](../../cmd/quality_wrapper.go). The `gzh-cli-quality` module owns the underlying implementation.
+- For other modules, check whether `cmd/<module>/AGENTS.md` exists.
 
 ## Code Style & Conventions
 

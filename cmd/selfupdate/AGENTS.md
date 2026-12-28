@@ -18,7 +18,7 @@ The selfupdate command enables automatic updates of the gz binary by downloading
 - GitHub Releases API integration
 - Cross-platform binary name detection
 - Safe binary replacement (backup on Windows)
-- Version comparison with semantic versioning support
+- Version comparison using `IsNewerVersion` in [selfupdate.go](selfupdate.go)
 - Force update option
 - Context-aware cancellation
 - Progress logging
@@ -42,18 +42,7 @@ The selfupdate command enables automatic updates of the gz binary by downloading
 - Binary replacement simulation
 - Network error handling
 
-#### Manual Testing
-
-```bash
-# Test version check (dry run would be ideal)
-gz selfupdate --help
-
-# Test with force flag
-gz selfupdate --force
-
-# Test current version detection
-gz version && gz selfupdate
-```
+Use [selfupdate_test.go](selfupdate_test.go) and [Windows replacement tests](replace_windows_test.go) for regression coverage. Running the update can replace the installed executable. Use `gz selfupdate --help` to inspect options.
 
 ### Platform Support
 
@@ -137,40 +126,6 @@ These fail-closed constraints are part of the supported API contract.
 
 - `--force`: Skip version check, force update
 
-### Future Enhancements
-
-#### Potential Features
-
-1. **Checksum Verification**: SHA256 checksums for downloads
-1. **Incremental Updates**: Delta updates for large binaries
-1. **Rollback Command**: `gz selfupdate --rollback`
-1. **Update Channels**: Stable, beta, nightly releases
-1. **Auto-update Scheduling**: Background update checks
-1. **Configuration**: Update preferences in config file
-
-#### API Enhancements
-
-1. **Rate Limit Handling**: GitHub API rate limit respect
-1. **Authentication**: Support for GitHub tokens
-1. **Enterprise Support**: GitHub Enterprise Server support
-1. **Mirror Support**: Alternative download sources
-
-### Testing Commands
-
-```bash
-# Unit tests (when Go version supports)
-go test ./cmd/selfupdate -v
-
-# Lint checks
-make lint
-
-# Format code
-make fmt
-
-# Integration with full build
-make build && ./gz selfupdate --help
-```
-
 ### Version Handling
 
 #### Version Detection
@@ -181,9 +136,8 @@ make build && ./gz selfupdate --help
 
 #### Comparison Logic
 
-- Simple string comparison after prefix removal
+- Any difference after removing a leading `v` triggers an update, including a lower release version
 - "dev" and empty versions always trigger updates
-- Future: Semantic version comparison
 
 ### Cross-Platform Considerations
 
@@ -202,20 +156,6 @@ make build && ./gz selfupdate --help
 #### macOS Specific
 
 - Same as Unix/Linux
-- Future: Code signing considerations
-
-## Command Usage
-
-```bash
-# Check and update to latest version
-gz selfupdate
-
-# Force update even if already latest
-gz selfupdate --force
-
-# Get help
-gz selfupdate --help
-```
 
 ## Implementation Notes
 
