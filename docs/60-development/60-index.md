@@ -14,27 +14,15 @@ Comprehensive development documentation for contributors and maintainers of gzh-
 
 ### Prerequisites
 
-- **Go 1.23.0+**
+- **Go** as specified in [go.mod](../../go.mod)
 - **Git** (any recent version)
 - **Make** (for build automation)
 
 ### Development Setup
 
-```bash
-# Clone the repository
-git clone https://github.com/gizzahub/gzh-cli.git
-cd gzh-cli
-
-# Install development dependencies
-make bootstrap
-
-# Build and test
-make build
-make test
-
-# Install pre-commit hooks
-make pre-commit-install
-```
+Follow [Build from Source](../10-getting-started/10-installation.md#build-from-source)
+and verify the installed binary. Then [install the Git hooks](../../README.md#pre-commit-훅)
+and run the [initial tests](../.claude-context/testing-guide.md#running-tests).
 
 ## 📚 Development Documentation
 
@@ -59,56 +47,19 @@ make pre-commit-install
 
 ### Daily Development
 
-```bash
-# 1. Update dependencies
-go mod tidy
-go mod download
-
-# 2. Run quality checks
-make fmt        # Format code
-make lint       # Run linters
-make test       # Run tests
-
-# 3. Build and verify
-make build
-make install
-```
+Use the [development workflow](../.claude-context/build-guide.md#development-workflow)
+for the edit, check and rebuild cycle. Review any formatting changes before staging.
 
 ### Pre-commit Workflow
 
-```bash
-# Automatic pre-commit checks (after make pre-commit-install)
-git commit -m "feat: add new feature"
-
-# Manual pre-commit checks
-make pre-commit
-
-# Fix issues and retry
-make fmt
-make lint
-git add .
-git commit -m "feat: add new feature"
-```
+The [hook guide](../../README.md#pre-commit-훅) covers installation and manual checks.
+After a failed hook, fix the reported issues and stage only the intended changes.
 
 ### Testing Workflow
 
-```bash
-# Unit tests
-go test ./...
-
-# Specific package tests
-go test ./cmd/synclone -v
-go test ./pkg/github -v
-
-# Integration tests
-make test-integration
-
-# End-to-end tests
-make test-e2e
-
-# Test coverage
-make cover
-```
+Choose [package or suite checks](../.claude-context/testing-guide.md#running-tests)
+and see [integration tests](../.claude-context/testing-guide.md#integration-tests)
+for the Docker prerequisites.
 
 ## 🏗️ Architecture for Developers
 
@@ -249,34 +200,9 @@ func TestServiceWithMock(t *testing.T) {
 
 ### Makefile Targets
 
-```bash
-# Development
-make bootstrap      # Install build dependencies
-make build         # Build binary
-make install       # Install to GOPATH/bin
-make clean         # Clean build artifacts
-
-# Code Quality
-make fmt           # Format code (gofumpt, gci)
-make lint          # Run golangci-lint
-make lint-all      # Format + lint + pre-commit
-make test          # Run tests with coverage
-
-# Testing
-make test-unit     # Unit tests only
-make test-integration  # Integration tests
-make test-e2e      # End-to-end tests
-make cover         # Test coverage report
-
-# Pre-commit
-make pre-commit-install  # Install pre-commit hooks
-make pre-commit         # Run pre-commit checks
-make pre-push          # Run pre-push checks
-
-# Release
-make release       # Create release build
-make docker        # Build Docker image
-```
+See the [build guide](../.claude-context/build-guide.md) for development targets,
+the [test guide](../.claude-context/testing-guide.md) for coverage and mocks,
+and the [Makefile](../../Makefile) for the included target definitions.
 
 ### Build Configuration
 
@@ -349,19 +275,8 @@ GODEBUG=gctrace=1 gz synclone github --org myorg
 
 #### Build Issues
 
-```bash
-# Clean and rebuild
-make clean
-make bootstrap
-make build
-
-# Check Go version
-go version
-
-# Update dependencies
-go mod tidy
-go mod download
-```
+Compare `go version` with [go.mod](../../go.mod), then follow
+[clean rebuild](../.claude-context/build-guide.md#build-issues).
 
 #### Test Issues
 
@@ -458,7 +373,6 @@ test(github): add integration tests
 
 ______________________________________________________________________
 
-**Go Version**: 1.22.0+
 **Testing Framework**: Go standard library + testify
 **Mocking**: gomock
 **CLI Framework**: cobra + viper

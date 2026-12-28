@@ -2,17 +2,9 @@
 
 ## Build & Development
 
-```bash
-# One-time setup
-make bootstrap
-
-# Before every commit (CRITICAL)
-make fmt && make lint && make test
-
-# Build & install
-make build
-make install
-```
+Follow [source installation](../../README.md#설치) for the initial checkout
+and bootstrap. In an existing checkout, `make build` builds the CLI locally.
+See [Build Output](#build-output) for installation options.
 
 ## Development Workflow
 
@@ -44,32 +36,12 @@ make quality      # fmt + lint + test
 
 ## Testing
 
-```bash
-# All tests
-make test
-
-# Specific package
-go test ./cmd/{module} -v
-
-# Specific test
-go test ./cmd/git -run "TestCloneOrUpdate" -v
-
-# Coverage
-make cover
-
-# Race detection
-go test -race ./...
-```
+See [Running Tests](testing-guide.md#running-tests) for package selection,
+race detection and coverage.
 
 ## Mocking
 
-```bash
-# Generate mocks
-make generate-mocks
-
-# Regenerate (clean + generate)
-make regenerate-mocks
-```
+Use [mock generation](testing-guide.md#mocking) after changing interfaces.
 
 ## Build Output
 

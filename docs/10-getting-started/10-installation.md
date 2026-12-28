@@ -6,26 +6,16 @@ This guide covers the installation and initial setup of gzh-cli (`gz`).
 
 ### Prerequisites
 
-- **Go 1.23.0+**
+- **Go** as specified in [go.mod](../../go.mod)
 - **Git** (any recent version)
 - **Network access** to Git platforms (GitHub, GitLab, etc.)
 
 ### Build from Source
 
-```bash
-# Clone the repository
-git clone https://github.com/gizzahub/gzh-cli.git
-cd gzh-cli
-
-# Install build dependencies
-make bootstrap
-
-# Build the binary
-make build
-
-# Install to $GOPATH/bin
-make install
-```
+Use the [source checkout and build commands](../../README.md#설치).
+For the Make installation directory and its `BINDIR` override, see
+[Build Output](../.claude-context/build-guide.md#build-output).
+Add that directory to your PATH before verifying the command.
 
 ### Verify Installation
 
@@ -106,16 +96,8 @@ If you plan to contribute or develop gzh-cli:
 
 ### Additional Dependencies
 
-```bash
-# Install development tools
-make pre-commit-install
-
-# Run code quality checks
-make lint-all
-
-# Run tests
-make test
-```
+After building, follow the [contributor guide](../60-development/60-index.md#development-setup)
+for hook installation and initial tests.
 
 ### IDE Integration
 
@@ -132,7 +114,6 @@ gz ide monitor &
 
 ### Linux
 
-- Ensure `$GOPATH/bin` is in your `PATH`
 - Some distributions may require additional packages for Git
 
 ### macOS
@@ -178,14 +159,10 @@ ssh -T git@github.com
 
 #### "gz: command not found"
 
-```bash
-# Check if $GOPATH/bin is in PATH
-echo $PATH | grep -o $GOPATH/bin
-
-# If not, add to your shell profile
-echo 'export PATH=$PATH:$GOPATH/bin' >> ~/.bashrc
-source ~/.bashrc
-```
+Run `command -v gz` to see which executable the shell resolves.
+For a source build, check [Build Output](../.claude-context/build-guide.md#build-output).
+For `go install`, check `go env GOBIN` or, if empty, the `bin` directory under
+the first entry in `go env GOPATH`. Add the matching directory to PATH.
 
 #### Token Authentication Issues
 
@@ -199,12 +176,8 @@ curl -H "PRIVATE-TOKEN: $GITLAB_TOKEN" https://gitlab.com/api/v4/user
 
 #### Build Issues
 
-```bash
-# Clean and rebuild
-make clean
-make bootstrap
-make build
-```
+Follow [clean rebuild](../.claude-context/build-guide.md#build-issues)
+from the project root.
 
 ### Getting Help
 
@@ -223,6 +196,4 @@ After installation, proceed to:
 
 ______________________________________________________________________
 
-**Installation Requirements**: Go 1.23.0+, Git
 **Supported Platforms**: Linux, macOS, Windows (WSL)
-**Last Updated**: 2025-08-19

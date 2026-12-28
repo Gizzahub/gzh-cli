@@ -2,7 +2,7 @@
 
 ## Core Technologies
 
-- **Language**: Go 1.23.0+
+- **Language**: Go (see [go.mod](go.mod) for the minimum and development toolchain)
 - **Framework**: Cobra CLI framework
 - **Database**: File-based configuration (YAML/JSON)
 - **Cloud Platform**: Multi-cloud support (AWS, GCP, Azure)
@@ -188,18 +188,8 @@ gz profile memory                # Memory profiling
 
 ### Build Process
 
-```bash
-# Development setup
-make bootstrap          # Install build dependencies (one-time)
-make build             # Create 'gz' executable
-make install           # Install to GOPATH/bin
-
-# Quality assurance (always run before commit)
-make fmt               # Format code with gofumpt and gci
-make lint              # Run golangci-lint with auto-fix
-make test              # Run tests with coverage
-make lint-all          # Complete quality check pipeline
-```
+Use the [build guide](docs/.claude-context/build-guide.md) for local builds,
+quality checks and the installation directory.
 
 ### Configuration
 
@@ -293,7 +283,7 @@ Unified Git platform management through `gz git` command:
 
 ### Required Tools
 
-- **Go**: 1.22.0+ (as specified in go.mod)
+- **Go**: see [go.mod](go.mod)
 - **Make**: For build automation
 - **Git**: 2.0+ for repository operations
 - **golangci-lint**: v2+ for code linting (auto-installed via `make bootstrap`)
@@ -306,21 +296,7 @@ Unified Git platform management through `gz git` command:
 
 ### Development Workflow
 
-```bash
-# One-time setup
-make bootstrap          # Install all build dependencies
-
-# Development cycle
-make build             # Build gz executable
-make test              # Run tests
-make fmt               # Format code
-make lint              # Run linters
-make lint-all          # Complete quality pipeline
-
-# Pre-commit setup (optional but recommended)
-make pre-commit-install # Install pre-commit hooks
-make pre-commit        # Run pre-commit checks manually
-```
+Start with [contributor setup](docs/60-development/60-index.md#development-setup).
 
 ## Testing Strategy
 
@@ -333,29 +309,11 @@ make pre-commit        # Run pre-commit checks manually
 
 ### Test Execution
 
-```bash
-# Run all tests
-make test
-
-# Run specific package tests
-go test ./cmd/ide -v
-go test ./cmd/quality -v
-go test ./pkg/github -v
-
-# Run specific test functions
-go test ./cmd/git -run "TestExtractRepoNameFromURL" -v
-
-# Coverage with race detection
-make cover
-```
+Select the [test scope](docs/.claude-context/testing-guide.md#running-tests) for the change.
 
 ### Mock Management
 
-```bash
-make generate-mocks     # Generate all interface mocks
-make clean-mocks       # Remove generated mocks
-make regenerate-mocks  # Clean and regenerate all mocks
-```
+See [mock generation](docs/.claude-context/testing-guide.md#mocking).
 
 ## Security Considerations
 

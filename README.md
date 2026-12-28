@@ -36,7 +36,7 @@ git clone https://github.com/gizzahub/gzh-cli.git
 cd gzh-cli
 make bootstrap  # 빌드 의존성 설치
 make build      # gz 바이너리 생성
-make install    # $GOPATH/bin에 설치
+make install    # 기본 ~/.local/share/ce/bin에 설치 (BINDIR로 변경 가능)
 ```
 
 ### 첫 명령어
@@ -433,7 +433,7 @@ ______________________________________________________________________
 
 ## 시스템 요구사항
 
-- **Go**: 1.23.0+
+- **Go**: [go.mod](go.mod)의 go·toolchain 확인
 - **Git**: 2.0+
 - **OS**: Linux, macOS, Windows (WSL 권장)
 
