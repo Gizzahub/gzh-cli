@@ -4,13 +4,13 @@ The `gz net-env` command provides network environment management through an inte
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [WiFi Profile Management](#wifi-profile-management)
-- [VPN Management](#vpn-management)
-- [Proxy Configuration](#proxy-configuration)
-- [DNS Management](#dns-management)
-- [Network Monitoring](#network-monitoring)
-- [Integration Examples](#integration-examples)
+- [Overview](#-overview)
+- [WiFi Profile Management](#-wifi-profile-management)
+- [VPN Management](#-vpn-management)
+- [Proxy Configuration](#-proxy-configuration)
+- [DNS Management](#-dns-management)
+- [Network Monitoring](#-network-monitoring)
+- [Integration Examples](#-integration-examples)
 
 ## 🎯 Overview
 
@@ -282,7 +282,7 @@ gz net-env security validate --profile office
 gz net-env security report --output security-scan.json
 ```
 
-## ⚙️ Configuration
+## ⚙ Configuration
 
 ### Basic Configuration
 

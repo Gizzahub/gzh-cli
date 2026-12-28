@@ -1035,8 +1035,8 @@ gz git config audit --org myorg
 
 ## Related Commands
 
-- [`gz git config`](../../specs/git.md#config) - New unified Git command interface
-- [`gz git webhook`](../../specs/git.md#webhook) - Webhook management
+- [`gz git config`](../../specs/git.md#configuration) - New unified Git command interface
+- [`gz git webhook`](../../specs/git.md#2-webhook-management-gz-git-webhook) - Webhook management
 
 ## Support
 

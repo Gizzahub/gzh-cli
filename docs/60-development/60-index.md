@@ -4,11 +4,11 @@ Comprehensive development documentation for contributors and maintainers of gzh-
 
 ## 📋 Table of Contents
 
-- [Code Quality](#code-quality)
+- [Code Quality & Standards](#code-quality--standards)
 - [Development Process](#development-process)
-- [Testing Strategy](#testing-strategy)
-- [Debugging & Troubleshooting](#debugging--troubleshooting)
-- [Build & Deployment](#build--deployment)
+- [Testing Guidelines](#-testing-guidelines)
+- [Debugging & Troubleshooting](#-debugging--troubleshooting)
+- [Build System](#-build-system) | [Release Process](#-release-process)
 
 ## 🎯 Quick Start for Contributors
 

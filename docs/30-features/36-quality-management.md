@@ -10,13 +10,13 @@ The `gz quality` command provides comprehensive code quality management with mul
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Supported Languages](#supported-languages)
-- [Command Reference](#command-reference)
-- [Configuration](#configuration)
-- [Quality Tools](#quality-tools)
-- [CI/CD Integration](#cicd-integration)
-- [Custom Rules](#custom-rules)
+- [Overview](#-overview)
+- [Supported Languages](#-supported-languages)
+- [Command Reference](#-command-reference)
+- [Configuration](#-configuration)
+- [Quality Tools](#-quality-tools)
+- [CI/CD Integration](#-cicd-integration)
+- [Custom Rules](#-custom-rules-and-standards)
 
 ## 🎯 Overview
 
@@ -32,7 +32,7 @@ Code quality is essential for maintainable, secure, and performant software. The
 - **Performance Monitoring** - Track quality metrics over time
 - **Team Standards** - Shared quality configurations
 
-## 🛠️ Supported Languages
+## 🛠 Supported Languages
 
 ### Full Support
 
@@ -163,7 +163,7 @@ gz quality tools versions
 gz quality tools validate
 ```
 
-## ⚙️ Configuration
+## ⚙ Configuration
 
 ### Basic Configuration
 

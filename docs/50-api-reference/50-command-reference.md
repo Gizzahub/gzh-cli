@@ -9,7 +9,6 @@ Comprehensive reference documentation for all `gz` commands and their options.
 1. [Core Commands](#core-commands)
 1. [Environment Management](#environment-management)
 1. [Repository Management](#repository-management)
-1. [Platform Integration](#platform-integration)
 1. [Configuration](#configuration)
 1. [Examples](#examples)
 1. [Troubleshooting](#troubleshooting)

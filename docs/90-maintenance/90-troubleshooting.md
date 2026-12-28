@@ -4,13 +4,13 @@ Comprehensive troubleshooting guide for common gzh-cli issues, error resolution,
 
 ## 📋 Table of Contents
 
-- [Quick Diagnostics](#quick-diagnostics)
-- [Common Issues](#common-issues)
-- [Error Categories](#error-categories)
-- [Diagnostic Commands](#diagnostic-commands)
-- [Performance Issues](#performance-issues)
-- [Configuration Problems](#configuration-problems)
-- [Getting Support](#getting-support)
+- [Quick Diagnostics](#-quick-diagnostics)
+- [Common Issues](#-common-issues)
+- [Error Categories](#-error-categories)
+- [Diagnostic Commands](#-diagnostic-commands)
+- [Performance Issues](#-performance-issues)
+- [Configuration Problems](#-configuration-problems)
+- [Getting Support](#-getting-support)
 
 ## 🩺 Quick Diagnostics
 

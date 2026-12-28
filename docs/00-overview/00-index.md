@@ -55,7 +55,7 @@ docs/
 - **Quick Start**: [Repository Management](../30-features/31-repository-management.md)
 - **Multi-Platform Sync**: [Synclone Guide](../30-features/30-synclone.md)
 - **Cross-Platform Sync**: `gz git repo sync` for GitHub ↔ GitLab ↔ Gitea synchronization
-- **Command Details**: [git repo commands](../50-api-reference/50-command-reference.md#git-repo) | [git webhook](../50-api-reference/50-command-reference.md#git-webhook) | [synclone commands](../50-api-reference/50-command-reference.md#synclone)
+- **Command Details**: [git repo commands](../50-api-reference/50-command-reference.md#repository-operations) | [git webhook](../50-api-reference/50-command-reference.md#webhook-management) | [synclone commands](../50-api-reference/50-command-reference.md#synclone)
 
 #### Development Environment
 
@@ -74,7 +74,7 @@ docs/
 
 - **Performance Profiling**: [Profiling Features](../30-features/37-performance-profiling.md) - Test coverage improved to 36.6%
 - **System Health**: Enhanced doctor package with 10.3% test coverage
-- **Command Details**: [profile commands](../50-api-reference/50-command-reference.md#profile) | [doctor commands](../50-api-reference/50-command-reference.md#doctor)
+- **Command Details**: [profile commands](../50-api-reference/50-command-reference.md#profile) | [doctor diagnosis](../../specs/cli/doctor/UC-001-diagnose.md)
 
 #### Output Formats and Backup
 
@@ -119,7 +119,7 @@ docs/
 ### 🔧 Path 2: Repository Management (45 minutes)
 
 1. [Understanding synclone](../30-features/30-synclone.md) (15 min)
-1. [Configuration setup](../40-configuration/40-configuration-guide.md#synclone) (15 min)
+1. [Configuration setup](../40-configuration/40-configuration-guide.md#synclone-command) (15 min)
 1. [Advanced repository management](../30-features/31-repository-management.md) (15 min)
 
 ### 💻 Path 3: Development Environment (60 minutes)

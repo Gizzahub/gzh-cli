@@ -4,12 +4,12 @@ The `gz ide` command provides comprehensive monitoring and management for JetBra
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Supported IDEs](#supported-ides)
-- [Command Reference](#command-reference)
-- [Configuration](#configuration)
-- [Troubleshooting](#troubleshooting)
-- [Advanced Usage](#advanced-usage)
+- [Overview](#-overview)
+- [Supported IDEs](#-supported-ides)
+- [Command Reference](#-command-reference)
+- [Configuration](#-configuration)
+- [Troubleshooting](#-troubleshooting)
+- [Advanced Usage](#-advanced-usage)
 
 ## 🎯 Overview
 
@@ -117,7 +117,7 @@ gz ide backup --product PyCharm2023.2 --output ./pycharm-backup
 gz ide backup list
 ```
 
-## ⚙️ Configuration
+## ⚙ Configuration
 
 ### Basic Configuration
 
@@ -237,7 +237,7 @@ gz ide history --since "2 hours ago"
 gz ide history --output json > ide-changes.json
 ```
 
-## 🛠️ Troubleshooting
+## 🛠 Troubleshooting
 
 ### Common Issues
 

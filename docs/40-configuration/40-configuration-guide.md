@@ -788,8 +788,6 @@ The configuration schema is defined in JSON Schema format and includes:
 - **Examples**: Sample configurations for each section
 - **Default Values**: Default values for all configuration options
 
-For detailed schema documentation, see the [JSON Schema files](schemas/).
-
 ## Support
 
 For additional help:

@@ -4,13 +4,13 @@ The `gz dev-env` command provides development environment management through bot
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Cloud Platform Management](#cloud-platform-management)
-- [Container Management](#container-management)
-- [SSH Configuration](#ssh-configuration)
-- [Development Tools](#development-tools)
-- [Environment Synchronization](#environment-synchronization)
-- [Best Practices](#best-practices)
+- [Overview](#-overview)
+- [Cloud Platform Management](#-cloud-platform-management)
+- [Container Management](#-container-management)
+- [SSH Configuration](#-ssh-configuration)
+- [Development Tools](#-development-tools)
+- [Environment Synchronization](#-environment-synchronization)
+- [Best Practices](#-security-best-practices)
 
 ## 🎯 Overview
 
@@ -32,7 +32,7 @@ Modern development often requires managing multiple environments, cloud profiles
 - **Status Monitoring** - Comprehensive status view across all services
 - **Environment Sync** - Consistent environments across machines
 
-## ☁️ Cloud Platform Management
+## ☁ Cloud Platform Management
 
 ### AWS Profile Management
 
@@ -276,7 +276,7 @@ gz dev-env share --output team-config.yaml
 gz dev-env validate --template team-config.yaml
 ```
 
-## ⚙️ Configuration
+## ⚙ Configuration
 
 ### Basic Configuration
 
@@ -428,7 +428,7 @@ gz dev-env aws --profile production --verify
 gz dev-env k8s context use production-cluster --confirm
 ```
 
-## 🛡️ Security Best Practices
+## 🛡 Security Best Practices
 
 ### Credential Management
 
