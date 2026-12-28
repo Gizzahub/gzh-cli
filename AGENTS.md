@@ -20,7 +20,7 @@ ______________________________________________________________________
 
 **Binary**: `gz` (not `gzh-cli`)
 **Architecture**: Integration Libraries Pattern (wrapper-based integration)
-**Go Version**: 1.23+
+**Go Version**: Use the `go` and `toolchain` directives in [go.mod](go.mod).
 **Main Branch**: `master`
 
 Core principle: Interface-driven design with direct constructors. External libraries via thin wrappers.
