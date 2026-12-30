@@ -6,6 +6,7 @@ package git
 import (
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	repopkg "github.com/gizzahub/gzh-cli/cmd/git/repo"
 	webhookpkg "github.com/gizzahub/gzh-cli/cmd/git/webhook"
 	repoconfig "github.com/gizzahub/gzh-cli/cmd/repo-config"
@@ -45,6 +46,7 @@ Examples:
 	cmd.AddCommand(newGitConfigCmd(appCtx))
 	cmd.AddCommand(newGitWebhookCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -66,6 +68,7 @@ Examples:
   gz git config apply --config repo-config.yaml --dry-run
   gz git config diff --org myorg --repo myrepo`
 
+	repoConfigCmd.Long += "\n\nOutput: text only."
 	return repoConfigCmd
 }
 
@@ -93,5 +96,6 @@ Examples:
 		cmd.AddCommand(webhookSubCmd)
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	gitlabpkg "github.com/gizzahub/gzh-cli/pkg/gitlab"
 	synclonepkg "github.com/gizzahub/gzh-cli/pkg/synclone"
@@ -87,6 +88,7 @@ func newSyncCloneGitlabCmd(appCtx *app.AppContext) *cobra.Command {
 	// cmd.MarkFlagsOneRequired("targetPath", "config", "use-config")
 	// cmd.MarkFlagsOneRequired("groupName", "config", "use-config")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

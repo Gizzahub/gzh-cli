@@ -10,6 +10,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // withoutAzureCLI는 CLI 부재 시험이 개발자·runner의 실제 az를 실행하지 못하게 한다.
@@ -116,10 +118,10 @@ func TestAzureSubscriptionManager_EmptyState(t *testing.T) {
 	assert.Empty(t, currentSub)
 
 	// Test listSubscriptions with no subscriptions
-	err := manager.listSubscriptions("table", "")
+	err := manager.listSubscriptions(corecli.OutputOptions{Format: "table"}, "")
 	assert.NoError(t, err) // Should handle empty state gracefully
 
-	err = manager.listSubscriptions("json", "")
+	err = manager.listSubscriptions(corecli.OutputOptions{Format: "json"}, "")
 	assert.NoError(t, err) // Should handle empty state gracefully
 }
 
@@ -159,17 +161,17 @@ func TestAzureSubscriptionManager_SubscriptionFiltering(t *testing.T) {
 	}
 
 	t.Run("ListAllSubscriptions", func(t *testing.T) {
-		err := manager.listSubscriptions("json", "")
+		err := manager.listSubscriptions(corecli.OutputOptions{Format: "json"}, "")
 		assert.NoError(t, err)
 	})
 
 	t.Run("FilterByTenant", func(t *testing.T) {
-		err := manager.listSubscriptions("json", "tenant1")
+		err := manager.listSubscriptions(corecli.OutputOptions{Format: "json"}, "tenant1")
 		assert.NoError(t, err)
 	})
 
 	t.Run("FilterByNonExistentTenant", func(t *testing.T) {
-		err := manager.listSubscriptions("json", "nonexistent")
+		err := manager.listSubscriptions(corecli.OutputOptions{Format: "json"}, "nonexistent")
 		assert.NoError(t, err) // Should handle gracefully
 	})
 }
@@ -255,10 +257,10 @@ func TestAzureSubscriptionManager_TenantManagement(t *testing.T) {
 	}
 
 	t.Run("ListTenants", func(t *testing.T) {
-		err := manager.listTenants("table")
+		err := manager.listTenants(corecli.OutputOptions{Format: "table"})
 		assert.NoError(t, err)
 
-		err = manager.listTenants("json")
+		err = manager.listTenants(corecli.OutputOptions{Format: "json"})
 		assert.NoError(t, err)
 	})
 
@@ -268,7 +270,7 @@ func TestAzureSubscriptionManager_TenantManagement(t *testing.T) {
 			ctx:     context.Background(),
 		}
 
-		err := emptyManager.listTenants("table")
+		err := emptyManager.listTenants(corecli.OutputOptions{Format: "table"})
 		assert.NoError(t, err) // Should handle empty state gracefully
 	})
 }
@@ -317,21 +319,21 @@ func TestAzureSubscriptionManager_ShowSubscription(t *testing.T) {
 	// For this test, we'll test the actual functionality
 
 	t.Run("ShowExistingSubscription", func(t *testing.T) {
-		err := manager.showSubscription("test-sub", "table")
+		err := manager.showSubscription("test-sub", corecli.OutputOptions{Format: "table"})
 		assert.NoError(t, err)
 
-		err = manager.showSubscription("test-sub", "json")
+		err = manager.showSubscription("test-sub", corecli.OutputOptions{Format: "json"})
 		assert.NoError(t, err)
 	})
 
 	t.Run("ShowNonExistentSubscription", func(t *testing.T) {
-		err := manager.showSubscription("nonexistent", "table")
+		err := manager.showSubscription("nonexistent", corecli.OutputOptions{Format: "table"})
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "not found")
 	})
 
 	t.Run("ShowNoActiveSubscription", func(t *testing.T) {
-		err := manager.showSubscription("", "table")
+		err := manager.showSubscription("", corecli.OutputOptions{Format: "table"})
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "no active subscription found")
 	})
@@ -356,10 +358,10 @@ func TestAzureSubscriptionManager_Integration(t *testing.T) {
 	assert.NotNil(t, manager)
 
 	// Test that empty manager can handle basic operations
-	err = manager.listSubscriptions("table", "")
+	err = manager.listSubscriptions(corecli.OutputOptions{Format: "table"}, "")
 	assert.NoError(t, err) // Should handle empty subscription list gracefully
 
-	err = manager.listTenants("table")
+	err = manager.listTenants(corecli.OutputOptions{Format: "table"})
 	assert.NoError(t, err) // Should handle empty tenant list gracefully
 }
 
@@ -376,19 +378,19 @@ func TestAzureSubscriptionManager_InvalidFormat(t *testing.T) {
 	}
 
 	t.Run("InvalidListFormat", func(t *testing.T) {
-		err := manager.listSubscriptions("xml", "")
+		err := manager.listSubscriptions(corecli.OutputOptions{Format: "xml"}, "")
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "unsupported output format")
 	})
 
 	t.Run("InvalidShowFormat", func(t *testing.T) {
-		err := manager.showSubscription("sub1", "yaml")
+		err := manager.showSubscription("sub1", corecli.OutputOptions{Format: "xml"})
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "unsupported output format")
 	})
 
 	t.Run("InvalidTenantFormat", func(t *testing.T) {
-		err := manager.listTenants("csv")
+		err := manager.listTenants(corecli.OutputOptions{Format: "csv"})
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "unsupported output format")
 	})

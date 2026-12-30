@@ -5,6 +5,16 @@
 
 package cmd
 
+import (
+	netenv "github.com/gizzahub/gzh-cli/cmd/net-env"
+	"github.com/gizzahub/gzh-cli/internal/app"
+)
+
+// RegisterNetEnvCmd는 기본 빌드에서 내부 명령을 등록한다.
+func RegisterNetEnvCmd(appCtx *app.AppContext) {
+	netenv.RegisterNetEnvCmd(appCtx)
+}
+
 // NOTE: When netenv_external build tag is NOT set, the net-env command
 // is registered via the cmd/net-env package (see root.go).
 //

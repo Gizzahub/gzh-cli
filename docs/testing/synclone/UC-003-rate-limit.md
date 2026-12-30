@@ -7,7 +7,7 @@
 **Command**:
 
 ```bash
-gz synclone github -o microsoft
+gz synclone github --org microsoft
 ```
 
 **Prerequisites**:
@@ -60,7 +60,7 @@ Exit Code: 1
 ```bash
 # Test rate limit error (requires exhausted API quota)
 unset GITHUB_TOKEN  # Ensure no token
-result=$(gz synclone github -o microsoft 2>&1)
+result=$(gz synclone github --org microsoft 2>&1)
 exit_code=$?
 
 # Critical assertions - NO Usage block

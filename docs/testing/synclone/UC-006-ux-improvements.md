@@ -7,7 +7,7 @@
 **Command**:
 
 ```bash
-gz synclone github -o Gizzahub
+gz synclone github --org Gizzahub
 ```
 
 **Prerequisites**:
@@ -40,7 +40,7 @@ Exit Code: 0
 **Command with Debug Flag**:
 
 ```bash
-gz synclone github -o Gizzahub --debug
+gz synclone github --org Gizzahub --debug
 ```
 
 **Success Case - With Debug Logs**:
@@ -103,7 +103,7 @@ Exit Code: 0
 
 echo "=== Testing Normal Mode (Clean Output) ==="
 export GITHUB_TOKEN="$GITHUB_TOKEN"
-result=$(timeout 30 gz synclone github -o Gizzahub 2>&1)
+result=$(timeout 30 gz synclone github --org Gizzahub 2>&1)
 exit_code=$?
 
 # Test normal mode output
@@ -120,7 +120,7 @@ assert_contains "$result" "0.0% (0/"
 assert_not_contains "$result" "40.0% (0/"
 
 echo "=== Testing Debug Mode (With Logs) ==="
-result_debug=$(timeout 30 gz synclone github -o Gizzahub --debug 2>&1)
+result_debug=$(timeout 30 gz synclone github --org Gizzahub --debug 2>&1)
 
 # Test debug mode output
 echo "Checking debug mode output..."
@@ -147,7 +147,7 @@ echo "All UX improvement tests passed!"
 
 **Normal Mode Testing**:
 
-- [ ] Run `gz synclone github -o Gizzahub`
+- [ ] Run `gz synclone github --org Gizzahub`
 - [ ] Verify no timestamp-prefixed logs appear
 - [ ] Confirm console messages (🔍, 📋, ✅) are visible
 - [ ] Check progress bar starts with `0.0% (0/X)`
@@ -155,7 +155,7 @@ echo "All UX improvement tests passed!"
 
 **Debug Mode Testing**:
 
-- [ ] Run `gz synclone github -o Gizzahub --debug`
+- [ ] Run `gz synclone github --org Gizzahub --debug`
 - [ ] Verify INFO logs appear with timestamps
 - [ ] Confirm console messages are still visible
 - [ ] Check performance logs are human-readable text
@@ -189,21 +189,21 @@ echo "All UX improvement tests passed!"
 
 ```bash
 # Start operation
-gz synclone github -o large-org &
+gz synclone github --org large-org &
 PID=$!
 
 # Interrupt after partial completion
 sleep 10 && kill $PID
 
 # Resume operation - should show correct initial progress
-gz synclone github -o large-org --resume
+gz synclone github --org large-org --resume
 ```
 
 **Expected**: Progress bar should show current state, not restart from 0/total
 
 #### Empty Organizations
 
-**Command**: `gz synclone github -o empty-test-org`
+**Command**: `gz synclone github --org empty-test-org`
 
 **Expected Normal Mode**:
 

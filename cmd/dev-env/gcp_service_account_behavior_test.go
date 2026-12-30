@@ -15,6 +15,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 type accountFixtureCall struct {
@@ -141,16 +143,16 @@ func TestAccountBehaviorLoadsMetadataAndKeyCounts(t *testing.T) {
 	observed := ownerTrace(t, trace)
 	require.Len(t, observed, 5)
 	require.Equal(t, []string{"config", "get-value", "project"}, observed[0].Args)
-	text, err := captureAccountBehaviorOutput(t, func() error { return m.listServiceAccounts("json") })
+	text, err := captureAccountBehaviorOutput(t, func() error { return m.listServiceAccounts(corecli.OutputOptions{Format: "json"}) })
 	require.NoError(t, err)
 	var accounts []GCPServiceAccount
 	require.NoError(t, json.Unmarshal([]byte(text), &accounts))
 	require.Len(t, accounts, 2)
-	_, err = captureAccountBehaviorOutput(t, func() error { return m.listServiceAccounts("table") })
+	_, err = captureAccountBehaviorOutput(t, func() error { return m.listServiceAccounts(corecli.OutputOptions{Format: "table"}) })
 	require.NoError(t, err)
-	require.ErrorContains(t, m.listServiceAccounts("unsupported"), "unsupported output format")
-	require.ErrorContains(t, m.showServiceAccount("missing", "json"), "not found")
-	text, err = captureAccountBehaviorOutput(t, func() error { return m.showServiceAccount(one.Email, "json") })
+	require.ErrorContains(t, m.listServiceAccounts(corecli.OutputOptions{Format: "unsupported"}), "unsupported output format")
+	require.ErrorContains(t, m.showServiceAccount("missing", corecli.OutputOptions{Format: "json"}), "not found")
+	text, err = captureAccountBehaviorOutput(t, func() error { return m.showServiceAccount(one.Email, corecli.OutputOptions{Format: "json"}) })
 	require.NoError(t, err)
 	var shown GCPServiceAccount
 	require.NoError(t, json.Unmarshal([]byte(text), &shown))

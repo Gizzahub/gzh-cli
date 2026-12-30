@@ -47,8 +47,8 @@ func TestValidationContractRealLoader(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "config.yaml")
 			require.NoError(t, os.WriteFile(file, []byte(tc.content), 0o600))
-			for _, format := range []string{"table", "json", "yaml"} {
-				out, err := validationCommandOutput(t, "--config-file", file, "--format", format, "--verbose", "--token", "unused")
+			for _, format := range []string{"text", "json", "yaml"} {
+				out, err := validationCommandOutput(t, "--config-file", file, "--format", format, "--details", "--token", "unused")
 				if tc.valid {
 					require.NoError(t, err)
 				} else {
@@ -96,7 +96,7 @@ func TestValidationContractMissingAndStrict(t *testing.T) {
 	require.ErrorContains(t, err, "unsupported")
 	require.Empty(t, summary.Checks)
 	out, err = validationCommandOutput(t, "--format", "invalid", "--config-file", missing)
-	require.ErrorContains(t, err, "unsupported format")
+	require.ErrorContains(t, err, "unsupported output format")
 	require.Empty(t, out)
 }
 

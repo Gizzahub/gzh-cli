@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.5
 
 require (
-	github.com/Gizzahub/gzh-cli-quality v0.2.2
+	github.com/Gizzahub/gzh-cli-quality v0.2.3-0.20261230124901-e19ee59e664a
 	github.com/aws/aws-sdk-go-v2 v1.48.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.21
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.5
@@ -16,10 +16,11 @@ require (
 	github.com/daixiang0/gci v0.14.0
 	github.com/fatih/color v1.19.0
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/gizzahub/gzh-cli-dev-env v0.2.2
+	github.com/gizzahub/gzh-cli-core v0.1.1-0.20261230111842-e050504326de
+	github.com/gizzahub/gzh-cli-dev-env v0.2.3-0.20261230125029-72d4adc09479
 	github.com/gizzahub/gzh-cli-gitforge v0.15.0
-	github.com/gizzahub/gzh-cli-net-env v0.1.0
-	github.com/gizzahub/gzh-cli-shellforge v0.6.0
+	github.com/gizzahub/gzh-cli-net-env v0.1.1-0.20261230124818-7d05d09128fe
+	github.com/gizzahub/gzh-cli-shellforge v0.6.1-0.20261230124609-1c182cc53e68
 	github.com/go-critic/go-critic v0.15.0
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/google/go-github/v66 v66.0.0
@@ -64,7 +65,6 @@ require (
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/davidmz/go-pageant v1.0.2 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
-	github.com/gizzahub/gzh-cli-core v0.1.0 // indirect
 	github.com/go-fed/httpsig v1.1.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/google/go-github/v88 v88.0.0 // indirect
@@ -96,7 +96,7 @@ require (
 	github.com/cristalhq/acmd v0.12.0 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
-	github.com/gizzahub/gzh-cli-package-manager v0.1.0
+	github.com/gizzahub/gzh-cli-package-manager v0.1.1-0.20261230125256-6978827d3d0e
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-toolsmith/astcast v1.1.0 // indirect

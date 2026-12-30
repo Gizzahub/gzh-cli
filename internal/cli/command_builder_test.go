@@ -110,17 +110,6 @@ func TestCommandBuilder_WithConfigFileFlag(t *testing.T) {
 	assert.Equal(t, "Configuration file path", configFlag.Usage)
 }
 
-func TestCommandBuilder_WithVerboseFlag(t *testing.T) {
-	builder := NewCommandBuilder("test", "Test command").
-		WithVerboseFlag()
-
-	cmd := builder.Build()
-	verboseFlag := cmd.Flags().Lookup("verbose")
-
-	assert.NotNil(t, verboseFlag)
-	assert.Equal(t, "Enable verbose output", verboseFlag.Usage)
-}
-
 func TestCommandBuilder_WithDryRunFlag(t *testing.T) {
 	builder := NewCommandBuilder("test", "Test command").
 		WithDryRunFlag()
@@ -132,22 +121,11 @@ func TestCommandBuilder_WithDryRunFlag(t *testing.T) {
 	assert.Equal(t, "Show what would be done without making changes", dryRunFlag.Usage)
 }
 
-func TestCommandBuilder_WithFormatFlag(t *testing.T) {
-	validFormats := []string{"json", "yaml", "table"}
-	defaultFormat := "table"
-
-	builder := NewCommandBuilder("test", "Test command").
-		WithFormatFlag(defaultFormat, validFormats)
-
-	cmd := builder.Build()
-	formatFlag := cmd.Flags().Lookup("format")
-
-	assert.NotNil(t, formatFlag)
-	assert.Contains(t, formatFlag.Usage, "Output format")
-	assert.Contains(t, formatFlag.Usage, "json")
-	assert.Contains(t, formatFlag.Usage, "yaml")
-	assert.Contains(t, formatFlag.Usage, "table")
-	assert.Equal(t, defaultFormat, formatFlag.DefValue)
+func TestCommandBuilder_WithDocumentOutput(t *testing.T) {
+	cmd := NewCommandBuilder("test", "Test command").WithDocumentOutput().Build()
+	for _, name := range []string{"output", "format", "json", "llm", "full", "summary", "compact", "pretty"} {
+		require.NotNil(t, cmd.Flags().Lookup(name))
+	}
 }
 
 func TestCommandBuilder_WithFilterFlag(t *testing.T) {
@@ -292,9 +270,8 @@ func TestCommandBuilder_FluentInterface(t *testing.T) {
 		WithOrganizationFlag(true).
 		WithTokenFlag().
 		WithConfigFileFlag().
-		WithVerboseFlag().
 		WithDryRunFlag().
-		WithFormatFlag("json", []string{"json", "yaml"}).
+		WithDocumentOutput().
 		WithFilterFlag().
 		WithLimitFlag(100)
 
@@ -304,14 +281,13 @@ func TestCommandBuilder_FluentInterface(t *testing.T) {
 	assert.NotNil(t, cmd.Flags().Lookup("org"))
 	assert.NotNil(t, cmd.Flags().Lookup("token"))
 	assert.NotNil(t, cmd.Flags().Lookup("config"))
-	assert.NotNil(t, cmd.Flags().Lookup("verbose"))
 	assert.NotNil(t, cmd.Flags().Lookup("dry-run"))
 	assert.NotNil(t, cmd.Flags().Lookup("format"))
 	assert.NotNil(t, cmd.Flags().Lookup("filter"))
 	assert.NotNil(t, cmd.Flags().Lookup("limit"))
 
 	// Verify descriptions
-	assert.Equal(t, "Long description", cmd.Long)
+	assert.Contains(t, cmd.Long, "Long description")
 	assert.Equal(t, "Example usage", cmd.Example)
 }
 
@@ -525,8 +501,7 @@ func TestCommandBuilder_Integration(t *testing.T) {
 		WithExample("gz integration-test --org myorg --verbose").
 		WithOrganizationFlag(false).
 		WithTokenFlag().
-		WithVerboseFlag().
-		WithFormatFlag("json", []string{"json", "yaml", "table"}).
+		WithDocumentOutput().
 		WithRunFuncE(runFunc)
 
 	cmd := builder.Build()
@@ -534,7 +509,7 @@ func TestCommandBuilder_Integration(t *testing.T) {
 	// Set some flag values
 	cmd.Flags().Set("org", "test-org")
 	cmd.Flags().Set("token", "test-token")
-	cmd.Flags().Set("verbose", "true")
+	cmd.PersistentFlags().Bool("verbose", true, "verbose")
 	cmd.Flags().Set("format", "yaml")
 
 	// Execute

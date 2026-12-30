@@ -6,8 +6,8 @@ package repo
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"regexp"
 	"slices"
@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"gopkg.in/yaml.v3"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/config"
 	"github.com/gizzahub/gzh-cli/pkg/git/provider"
 )
@@ -63,6 +63,8 @@ type ListOptions struct {
 
 	// Output options
 	Format  string
+	output  corecli.OutputOptions
+	writer  io.Writer
 	Limit   int
 	Quiet   bool
 	Verbose bool
@@ -77,6 +79,7 @@ func newRepoListCmd() *cobra.Command {
 		Format:     "table",
 	}
 
+	var output corecli.OutputV2Flags
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List repositories from Git platforms",
@@ -95,7 +98,7 @@ This command provides comprehensive repository listing capabilities including:
   gz git repo list --provider gitlab --org mygroup --format json
 
   # List from all configured providers
-  gz git repo list --all-providers --format table
+  gz git repo list --all-providers --output text
 
   # List with advanced filtering
   gz git repo list --provider github --org myorg --language Go --min-stars 100
@@ -106,6 +109,18 @@ This command provides comprehensive repository listing capabilities including:
   # List with sorting and limits
   gz git repo list --provider github --org myorg --sort stars --order desc --limit 10`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			opts.output, opts.writer = options, cmd.OutOrStdout()
+			opts.Format = options.Format
+			if opts.Format == "text" {
+				opts.Format = "table"
+			}
+			if csv, _ := cmd.Flags().GetBool("csv"); csv {
+				opts.Format = "csv"
+			}
 			return runRepoList(cmd.Context(), opts)
 		},
 	}
@@ -130,12 +145,16 @@ This command provides comprehensive repository listing capabilities including:
 	cmd.Flags().StringVar(&opts.Order, "order", "asc", "Sort order (asc, desc)")
 
 	// Output options
-	cmd.Flags().StringVar(&opts.Format, "format", "table", "Output format (table, json, yaml, csv)")
+	corecli.AddOutputV2Flags(cmd, &output)
+	cmd.Flags().Bool("csv", false, "Export CSV instead of the standard document")
 	cmd.Flags().IntVar(&opts.Limit, "limit", 0, "Limit number of results (0 = no limit)")
-	cmd.Flags().BoolVar(&opts.Quiet, "quiet", false, "Suppress headers and extra output")
-	cmd.Flags().BoolVar(&opts.Verbose, "verbose", false, "Include additional repository details")
+	cmd.Flags().BoolVar(&opts.Quiet, "no-headers", false, "Suppress headers and extra output")
+	cmd.Flags().BoolVar(&opts.Verbose, "details", false, "Include additional repository details")
 
 	// Validation rules
+	for _, flag := range []string{"output", "format", "json", "summary", "full", "pretty", "compact", "llm"} {
+		cmd.MarkFlagsMutuallyExclusive("csv", flag)
+	}
 	cmd.MarkFlagsMutuallyExclusive("archived-only", "no-archived")
 	cmd.MarkFlagsMutuallyExclusive("provider", "all-providers")
 
@@ -220,7 +239,7 @@ func (opts *ListOptions) Validate() error {
 	}
 
 	// Validate output format
-	if !isValidOutputFormat(opts.Format) {
+	if !isValidOutputFormat(opts.Format) && opts.Format != "csv" {
 		return fmt.Errorf("invalid output format: %s", opts.Format)
 	}
 
@@ -471,10 +490,17 @@ func (opts *ListOptions) outputRepositories(repos []provider.Repository) error {
 	switch opts.Format {
 	case "table":
 		return opts.outputTable(repos)
-	case "json":
-		return opts.outputJSON(repos)
-	case "yaml":
-		return opts.outputYAML(repos)
+	case "json", "yaml":
+		if repos == nil {
+			repos = []provider.Repository{}
+		}
+		options := opts.output
+		options.Format = opts.Format
+		out := corecli.NewOutput().SetOptions(options)
+		if opts.writer != nil {
+			out.SetWriter(opts.writer)
+		}
+		return out.Print(repos)
 	case "csv":
 		return opts.outputCSV(repos)
 	default:
@@ -564,29 +590,6 @@ func (opts *ListOptions) outputTable(repos []provider.Repository) error {
 		fmt.Printf("\nTotal: %d repositories\n", len(repos))
 	}
 
-	return nil
-}
-
-// outputJSON outputs repositories in JSON format.
-func (opts *ListOptions) outputJSON(repos []provider.Repository) error {
-	encoder := json.NewEncoder(os.Stdout)
-	encoder.SetIndent("", "  ")
-
-	if err := encoder.Encode(repos); err != nil {
-		return fmt.Errorf("failed to encode repositories as JSON: %w", err)
-	}
-
-	return nil
-}
-
-// outputYAML outputs repositories in YAML format.
-func (opts *ListOptions) outputYAML(repos []provider.Repository) error {
-	yamlData, err := yaml.Marshal(repos)
-	if err != nil {
-		return fmt.Errorf("failed to marshal repositories as YAML: %w", err)
-	}
-
-	fmt.Print(string(yamlData))
 	return nil
 }
 

@@ -42,13 +42,13 @@ gz ide <subcommand> [options]
 **Description**: Scans common installation locations and package managers to find all installed IDEs. Results are cached for 24 hours to improve performance.
 
 ```bash
-gz ide scan [--refresh] [--verbose]
+gz ide scan [--refresh] [--details]
 ```
 
 **Options**:
 
 - `--refresh` - Force refresh scan (ignore cache)
-- `--verbose` - Show detailed scan information
+- `--details` - Show detailed scan information
 
 **Detection Methods**:
 
@@ -115,13 +115,13 @@ Text Editors:
 **Description**: Shows which IDEs are currently running, their resource consumption, and open projects.
 
 ```bash
-gz ide status [--running] [--format <format>]
+gz ide status [--output <format>] [--details]
 ```
 
 **Options**:
 
 - `--running` - Show only running IDEs
-- `--format` - Output format (table, json, yaml)
+- `--output` - Output format (text, json, yaml)
 - `--watch` - Continuous monitoring mode
 
 **Status Information**:
@@ -395,7 +395,7 @@ gz ide monitor           # Still available, unchanged
 
 1. **IDE Not Detected**:
 
-   - Run `gz ide scan --refresh --verbose`
+   - Run `gz ide scan --refresh --details`
    - Check custom paths in configuration
    - Verify IDE installation path
 

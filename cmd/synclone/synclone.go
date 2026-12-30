@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	"github.com/gizzahub/gzh-cli/internal/config"
 	gerrors "github.com/gizzahub/gzh-cli/internal/errors"
@@ -121,6 +122,7 @@ For provider-specific operations, use the subcommands (github, gitlab, etc.).`,
 	cmd.AddCommand(newSyncCloneValidateCmd(appCtx))
 	cmd.AddCommand(newSyncCloneStateCmd(appCtx))
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

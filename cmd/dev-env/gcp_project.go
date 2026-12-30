@@ -19,6 +19,7 @@ import (
 	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	errors "github.com/gizzahub/gzh-cli/internal/errors"
 )
 
@@ -145,12 +146,13 @@ Examples:
 	cmd.AddCommand(newGCPProjectValidateCmd())
 	cmd.AddCommand(newGCPServiceAccountCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // newGCPProjectListCmd creates the list subcommand.
 func newGCPProjectListCmd() *cobra.Command {
-	var outputFormat string
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -175,11 +177,15 @@ Examples:
 			if err != nil {
 				return err
 			}
-			return manager.listProjects(outputFormat)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return manager.listProjects(options)
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -229,12 +235,13 @@ Examples:
 	cmd.Flags().BoolVarP(&interactive, "interactive", "i", false, "Interactive project selection")
 	cmd.Flags().StringVarP(&configuration, "config", "c", "", "Use specific gcloud configuration")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // newGCPProjectShowCmd creates the show subcommand.
 func newGCPProjectShowCmd() *cobra.Command {
-	var outputFormat string
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "show [PROJECT_ID]",
@@ -263,11 +270,16 @@ Examples:
 				projectID = args[0]
 			}
 
-			return manager.showProject(projectID, outputFormat)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+
+			return manager.showProject(projectID, options)
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -299,6 +311,7 @@ Examples:
 	cmd.AddCommand(newGCPProjectConfigActivateCmd())
 	cmd.AddCommand(newGCPProjectConfigDeleteCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -347,6 +360,7 @@ Examples:
 	cmd.Flags().BoolVar(&checkBilling, "check-billing", false, "Check billing account association")
 	cmd.Flags().BoolVar(&checkPermissions, "check-permissions", false, "Check IAM permissions")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -562,12 +576,16 @@ func (m *GCPProjectManager) parseConfigurationProperties(propertiesPath string, 
 }
 
 // listProjects lists all available projects.
-func (m *GCPProjectManager) listProjects(format string) error {
+func (m *GCPProjectManager) listProjects(options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	if err := m.requireProjects(); err != nil {
 		return err
 	}
 
-	if len(m.projects) == 0 {
+	if len(m.projects) == 0 && format == "table" {
 		fmt.Println("No GCP projects found for the active account.")
 		return nil
 	}
@@ -583,11 +601,8 @@ func (m *GCPProjectManager) listProjects(format string) error {
 	})
 
 	switch format {
-	case outputFormatJSON:
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(projects)
+	case outputFormatJSON, "yaml":
+		return corecli.NewOutput().SetOptions(options).Print(projects)
 
 	case outputFormatTable:
 		table := tablewriter.NewWriter(os.Stdout)
@@ -722,7 +737,11 @@ func (m *GCPProjectManager) selectProjectInteractively() (string, error) {
 }
 
 // showProject shows detailed information about a project.
-func (m *GCPProjectManager) showProject(projectID, format string) error {
+func (m *GCPProjectManager) showProject(projectID string, options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	if err := m.requireProjects(); err != nil {
 		return err
 	}
@@ -743,11 +762,8 @@ func (m *GCPProjectManager) showProject(projectID, format string) error {
 	}
 
 	switch format {
-	case outputFormatJSON:
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(project)
+	case outputFormatJSON, "yaml":
+		return corecli.NewOutput().SetOptions(options).Print(project)
 
 	case outputFormatTable:
 		fmt.Printf("Project Details\n")
@@ -853,7 +869,7 @@ func (m *GCPProjectManager) validateProject(projectID string, checkAPIs, checkBi
 
 // Configuration management commands.
 func newGCPProjectConfigListCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all gcloud configurations",
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -864,6 +880,8 @@ func newGCPProjectConfigListCmd() *cobra.Command {
 			return manager.listConfigurations()
 		},
 	}
+	corecli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 func newGCPProjectConfigCreateCmd() *cobra.Command {
@@ -889,11 +907,12 @@ func newGCPProjectConfigCreateCmd() *cobra.Command {
 
 	_ = cmd.MarkFlagRequired("name") //nolint:errcheck // Required flag setup
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newGCPProjectConfigActivateCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "activate [CONFIG_NAME]",
 		Short: "Activate a gcloud configuration",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -907,10 +926,12 @@ func newGCPProjectConfigActivateCmd() *cobra.Command {
 			return manager.activateConfiguration(args[0])
 		},
 	}
+	corecli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 func newGCPProjectConfigDeleteCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "delete [CONFIG_NAME]",
 		Short: "Delete a gcloud configuration",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -924,6 +945,8 @@ func newGCPProjectConfigDeleteCmd() *cobra.Command {
 			return manager.deleteConfiguration(args[0])
 		},
 	}
+	corecli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 func (m *GCPProjectManager) listConfigurations() error {

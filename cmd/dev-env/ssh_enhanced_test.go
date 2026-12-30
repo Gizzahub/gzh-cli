@@ -1205,7 +1205,7 @@ func assertNoRestoreTemps(t *testing.T, directory string) {
 func TestEnhancedSSHCommand_LoadForceFlagContract(t *testing.T) {
 	command := NewEnhancedSSHCommand()
 
-	for _, args := range [][]string{nil, {"--force"}, {"-f"}} {
+	for _, args := range [][]string{nil, {"--force"}} {
 		cmd := command.CreateEnhancedLoadCommand()
 		cmd.SetArgs(args)
 		if len(args) == 0 {

@@ -12,6 +12,8 @@ import (
 
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // Loader loads extension configuration and registers commands.
@@ -108,6 +110,7 @@ func (l *Loader) registerAlias(parent *cobra.Command, name string, alias AliasCo
 		// 별칭은 숨김 처리하지 않음 (사용자가 추가한 것이므로)
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -127,6 +130,7 @@ func (l *Loader) registerWorkflowAlias(parent *cobra.Command, name string, alias
 		},
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -157,6 +161,7 @@ func (l *Loader) registerParameterizedAlias(parent *cobra.Command, name string, 
 		},
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	parent.AddCommand(cmd)
 	return nil
 }
@@ -183,9 +188,12 @@ func (l *Loader) registerExternal(parent *cobra.Command, ext ExternalCommandConf
 			execCmd.Stderr = os.Stderr
 			return execCmd.Run()
 		},
-		DisableFlagParsing: ext.Passthrough,
 	}
-
+	if ext.Passthrough {
+		corecli.DeclarePassthroughOutput(cmd)
+	} else {
+		corecli.DeclareTextOutput(cmd)
+	}
 	parent.AddCommand(cmd)
 	return nil
 }

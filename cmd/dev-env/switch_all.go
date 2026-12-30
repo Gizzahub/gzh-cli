@@ -12,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/environment"
 )
 
@@ -83,6 +84,7 @@ Examples:
 	// Make env and from-file mutually exclusive
 	cmd.MarkFlagsMutuallyExclusive("env", "from-file", "interactive")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

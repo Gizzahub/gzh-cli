@@ -16,7 +16,7 @@
 
 ```bash
 echo "=== 일반 모드 테스트 ==="
-result=$(gz synclone github -o Gizzahub 2>&1)
+result=$(gz synclone github --org Gizzahub 2>&1)
 
 # 검증 1: 타임스탬프 로그가 없어야 함
 echo "$result" | grep -E "^[0-9]{2}:[0-9]{2}:[0-9]{2}" && echo "❌ FAIL: Timestamp logs found" || echo "✅ PASS: No timestamp logs"
@@ -51,7 +51,7 @@ rm -rf ./Gizzahub
 
 ```bash
 echo "=== 디버그 모드 테스트 ==="
-result_debug=$(gz synclone github -o Gizzahub --debug 2>&1)
+result_debug=$(gz synclone github --org Gizzahub --debug 2>&1)
 
 # 검증 1: 타임스탬프 로그가 있어야 함
 echo "$result_debug" | grep -E "^[0-9]{2}:[0-9]{2}:[0-9]{2}" && echo "✅ PASS: Timestamp logs found" || echo "❌ FAIL: No timestamp logs"
@@ -81,7 +81,7 @@ rm -rf ./Gizzahub
 
 ```bash
 echo "=== Verbose 모드 테스트 ==="
-result_verbose=$(gz synclone github -o Gizzahub --verbose 2>&1)
+result_verbose=$(gz synclone github --org Gizzahub --verbose 2>&1)
 
 # INFO 레벨은 있지만 DEBUG는 없어야 함
 echo "$result_verbose" | grep "INFO" && echo "✅ PASS: INFO logs in verbose mode" || echo "❌ FAIL: No INFO logs"
@@ -90,7 +90,7 @@ echo "$result_verbose" | grep "DEBUG" && echo "❌ FAIL: DEBUG logs in verbose m
 rm -rf ./Gizzahub
 
 echo "=== Quiet 모드 테스트 ==="
-result_quiet=$(gz synclone github -o Gizzahub --quiet 2>&1)
+result_quiet=$(gz synclone github --org Gizzahub --quiet 2>&1)
 
 # 에러를 제외한 모든 출력이 억제되어야 함
 echo "$result_quiet" | grep -E "🔍|📋|✅" && echo "❌ FAIL: Progress messages in quiet mode" || echo "✅ PASS: No progress messages in quiet mode"
@@ -107,7 +107,7 @@ rm -rf ./Gizzahub
 
 ```bash
 echo "=== 프로그레스 바 초기 표시 테스트 ==="
-result=$(gz synclone github -o Gizzahub -p 2 2>&1)
+result=$(gz synclone github --org Gizzahub -p 2 2>&1)
 
 # 프로그레스 라인들을 추출
 progress_lines=$(echo "$result" | grep -E "\[.*\].*%.*•")
@@ -138,7 +138,7 @@ rm -rf ./Gizzahub
 echo "=== 순차적 진행률 업데이트 테스트 ==="
 
 # 더 많은 리포지터리가 있는 조직으로 테스트
-result=$(gz synclone github -o kubernetes --parallel 1 --target ./progress-test 2>&1)
+result=$(gz synclone github --org kubernetes --parallel 1 --target ./progress-test 2>&1)
 
 # 모든 프로그레스 백분율 추출
 progress_percentages=$(echo "$result" | grep -oE "[0-9]+\.[0-9]+%" | tr -d '%')
@@ -180,7 +180,7 @@ rm -rf ./progress-test
 echo "=== 재개 시나리오 초기값 테스트 ==="
 
 # 대규모 조직으로 시작
-gz synclone github -o kubernetes --target ./resume-test --parallel 3 &
+gz synclone github --org kubernetes --target ./resume-test --parallel 3 &
 SYNC_PID=$!
 
 # 부분 완료 후 중단
@@ -190,7 +190,7 @@ echo "작업을 중단했습니다."
 
 # 재개 후 초기 진행률 확인
 echo "작업을 재개합니다..."
-resume_result=$(gz synclone github -o kubernetes --target ./resume-test --resume 2>&1)
+resume_result=$(gz synclone github --org kubernetes --target ./resume-test --resume 2>&1)
 
 # 재개 시 첫 번째 진행률 라인
 resume_first_line=$(echo "$resume_result" | grep -E "\[.*\].*%.*•" | head -1)
@@ -222,7 +222,7 @@ rm -rf ./resume-test
 
 ```bash
 echo "=== 성능 로그 형식 테스트 ==="
-result_debug=$(gz synclone github -o Gizzahub --debug 2>&1)
+result_debug=$(gz synclone github --org Gizzahub --debug 2>&1)
 
 # 검증 1: 텍스트 형식 성능 로그
 perf_line=$(echo "$result_debug" | grep "Operation.*completed in.*Memory:")
@@ -285,7 +285,7 @@ check_test() {
 
 # Test 1: Normal Mode Clean Output
 echo "--- Test 1: Normal Mode Clean Output ---"
-normal_output=$(timeout 90 gz synclone github -o Gizzahub 2>&1)
+normal_output=$(timeout 90 gz synclone github --org Gizzahub 2>&1)
 
 # 로그 메시지 없음 확인
 has_timestamps=$(echo "$normal_output" | grep -c -E "^[0-9]{2}:[0-9]{2}:[0-9]{2}")
@@ -301,7 +301,7 @@ check_test "Progress starts from 0" $([ $starts_zero -gt 0 ] && echo "pass" || e
 
 # Test 2: Debug Mode Detailed Logging
 echo "--- Test 2: Debug Mode Detailed Logging ---"
-debug_output=$(timeout 90 gz synclone github -o Gizzahub --debug 2>&1)
+debug_output=$(timeout 90 gz synclone github --org Gizzahub --debug 2>&1)
 
 # 디버그 로그 존재 확인
 has_debug=$(echo "$debug_output" | grep -c "INFO.*component=gzh-cli")
@@ -369,7 +369,7 @@ echo "=== 후진 호환성 검증 ==="
 
 # 기존 플래그 호환성
 echo "--- 기존 CLI 플래그 테스트 ---"
-gz synclone github -o Gizzahub --strategy reset --parallel 5 --target ./compat-test
+gz synclone github --org Gizzahub --strategy reset --parallel 5 --target ./compat-test
 if [ $? -eq 0 ]; then
   echo "✅ PASS: CLI flags compatibility"
 else
@@ -378,7 +378,7 @@ fi
 
 # 환경 변수 호환성
 echo "--- 환경 변수 테스트 ---"
-GITHUB_TOKEN="$GITHUB_TOKEN" gz synclone github -o Gizzahub --target ./env-test
+GITHUB_TOKEN="$GITHUB_TOKEN" gz synclone github --org Gizzahub --target ./env-test
 if [ $? -eq 0 ]; then
   echo "✅ PASS: Environment variable compatibility"
 else
@@ -420,7 +420,7 @@ echo "=== UX 개선 전후 성능 비교 ==="
 # 일반 모드 (로그 최소화)
 echo "--- Normal Mode Performance ---"
 time_normal_start=$(date +%s.%N)
-gz synclone github -o Gizzahub --target ./perf-normal
+gz synclone github --org Gizzahub --target ./perf-normal
 time_normal_end=$(date +%s.%N)
 normal_duration=$(echo "$time_normal_end - $time_normal_start" | bc)
 echo "Normal mode duration: ${normal_duration}s"
@@ -428,7 +428,7 @@ echo "Normal mode duration: ${normal_duration}s"
 # 디버그 모드 (모든 로그)
 echo "--- Debug Mode Performance ---"
 time_debug_start=$(date +%s.%N)
-gz synclone github -o Gizzahub --target ./perf-debug --debug
+gz synclone github --org Gizzahub --target ./perf-debug --debug
 time_debug_end=$(date +%s.%N)
 debug_duration=$(echo "$time_debug_end - $time_debug_start" | bc)
 echo "Debug mode duration: ${debug_duration}s"

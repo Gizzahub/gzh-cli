@@ -7,7 +7,7 @@
 **Command**:
 
 ```bash
-gz synclone github -o private-org --token invalid_token_12345
+gz synclone github --org private-org --token invalid_token_12345
 ```
 
 **Prerequisites**:
@@ -49,7 +49,7 @@ Exit Code: 1
 
 ```bash
 # Test authentication error
-result=$(gz synclone github -o private-org --token invalid_token_12345 2>&1)
+result=$(gz synclone github --org private-org --token invalid_token_12345 2>&1)
 exit_code=$?
 
 # Critical assertions - NO Usage block
@@ -72,7 +72,7 @@ assert_not_file_exists "./private-org/gzh.yaml"
 ```bash
 # Test with invalid environment token
 export GITHUB_TOKEN="invalid_token_12345"
-result=$(gz synclone github -o private-org 2>&1)
+result=$(gz synclone github --org private-org 2>&1)
 exit_code=$?
 
 assert_not_contains "$result" "Usage:"
@@ -94,28 +94,28 @@ unset GITHUB_TOKEN
 **Invalid Token Format**:
 
 ```bash
-gz synclone github -o myorg --token "not-a-real-token"
+gz synclone github --org myorg --token "not-a-real-token"
 # Expected: 401 Unauthorized error
 ```
 
 **Expired Token**:
 
 ```bash
-gz synclone github -o myorg --token "ghp_expired_token"
+gz synclone github --org myorg --token "ghp_expired_token"
 # Expected: 401 Unauthorized error
 ```
 
 **Insufficient Scope**:
 
 ```bash
-gz synclone github -o myorg --token "ghp_limited_scope_token"
+gz synclone github --org myorg --token "ghp_limited_scope_token"
 # Expected: 403 Forbidden (if token valid but lacks repo scope)
 ```
 
 **Private Organization**:
 
 ```bash
-gz synclone github -o private-enterprise-org
+gz synclone github --org private-enterprise-org
 # Expected: 401 Unauthorized (unauthenticated access to private org)
 ```
 

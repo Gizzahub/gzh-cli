@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/idecore"
 )
 
@@ -93,13 +94,14 @@ Examples:
   gz ide scan --refresh
 
   # Verbose output with details
-  gz ide scan --verbose`,
+  gz ide scan --details`,
 		RunE: o.runScan,
 	}
 
 	cmd.Flags().BoolVar(&o.refresh, "refresh", false, "Force refresh scan (ignore cache)")
-	cmd.Flags().BoolVar(&o.verbose, "verbose", false, "Show detailed scan information")
+	cmd.Flags().BoolVar(&o.verbose, "details", false, "Show detailed scan information")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

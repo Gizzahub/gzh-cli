@@ -43,17 +43,60 @@ gz <command> [subcommand] [flags]
 
 ## Global Options
 
-All commands support these global flags:
+The root owns `--quiet` (`-q`), `--verbose` (`-v`), and `--debug`.
+Diagnostics go to stderr. Quiet mode retains warnings and errors and conflicts
+with verbose or debug mode. Use `gz version` to inspect the build.
 
-| Flag          | Description                              | Default       |
-| ------------- | ---------------------------------------- | ------------- |
-| `--config`    | Configuration file path                  | Auto-detected |
-| `--debug`     | Enable debug logging                     | `false`       |
-| `--help`      | Show help information                    | -             |
-| `--log-level` | Set log level (debug, info, warn, error) | `info`        |
-| `--quiet`     | Suppress non-error output                | `false`       |
-| `--verbose`   | Enable verbose output                    | `false`       |
-| `--version`   | Show version information                 | -             |
+### CLI output v2
+
+Read the command's help for its supported output. A document command accepts
+`-o` / `--output` and `-f` / `--format` with `text`, `json` or `yaml`.
+Explicit options take priority over `GZH_OUTPUT`, followed by agent detection
+and the text default. `GZH_OUTPUT=llm` selects summary JSON on one line.
+Codex (`CODEX_THREAD_ID`), Claude Code (`CLAUDECODE=1`) and the supported
+`AI_AGENT` values `codex`, `claude`, `hermes`, `opencode` and `gemini`
+select that preset automatically.
+
+| Invocation | Result |
+| --- | --- |
+| `gz version --json` | Full JSON with indentation |
+| `gz version --json --compact` | Full JSON on one line |
+| `gz version --summary` | Summary JSON with indentation |
+| `gz version --llm` | Summary JSON on one line |
+
+The same presets apply to document queries such as `ide status`,
+`dev-env status`, `repo-config validate`, `git repo list`, and
+`git-sync status`. A command without a distinct summary retains every field.
+`--json --llm` selects full, indented JSON. Explicit `--full`, `--summary`,
+`--pretty` and `--compact` override the corresponding preset setting.
+Conflicting explicit choices fail before the operation.
+
+Text commands, interactive sessions and child processes have their own
+output contracts. Use `--output text` for `dev-env status --watch`,
+`doctor health --continuous` and `git-sync status --tui` in agent sessions.
+Report files keep their own serialization. Use `--output-file` for a file
+path and `--output-dir` for a directory.
+
+| Previous invocation | Current invocation |
+| --- | --- |
+| `gz synclone github --org team` | `gz synclone github --org team` |
+| `gz synclone config validate -f sync.yaml` | `gz synclone config validate --file sync.yaml` |
+| `gz synclone config validate --format quiet` | `gz synclone config validate --exit-only` |
+| `gz synclone config convert -o out.yaml` | `gz synclone config convert --output-file out.yaml` |
+| `gz git-sync config generate --full` | `gz git-sync config generate --all-fields` |
+| `gz git repo list --format csv` | `gz git repo list --csv` |
+| `gz git repo list --quiet --verbose` | `gz git repo list --no-headers --details` |
+| `gz git repo clone --format json` | `gz git repo clone --progress-format json` for the event stream |
+| `gz repo-config diff --format unified` | `gz repo-config diff --unified` |
+| `gz repo-config template show security --format yaml` | `gz repo-config template show security --template-format yaml` |
+| `gz doctor metrics --output report.json` | `gz doctor metrics --output-file report.json` |
+| `gz ide status --verbose` | `gz ide status --details` |
+| `gz shell --quiet` | `gz shell --no-banner` |
+
+Use `--force` for a force operation. Standard `--output text` selects
+human-readable tables. The basic audit command displays its requested
+`--report-format` and `--output-file` values without creating a report.
+The unsupported risk-assessment command still returns an error.
 
 ### Environment Variables
 
@@ -106,7 +149,7 @@ gz synclone github --org <organization> [flags]
 
 **Key Flags:**
 
-- `--org`, `-o` - Organization name (required)
+- `--org` - Organization name (required)
 - `--target`, `-t` - Target directory (default: current directory)
 - `--strategy` - Clone/update strategy: reset, pull, fetch, rebase, clone, skip
 - `--include-archived` - Include archived repositories
@@ -166,7 +209,7 @@ gz synclone gitea --org <organization> --base-url <url> [flags]
 
 **Key Flags:**
 
-- `--org`, `-o` - Organization name (required)
+- `--org` - Organization name (required)
 - `--base-url` - Gitea instance URL (required)
 - `--token` - Authentication token
 
@@ -251,7 +294,7 @@ gz git config audit --org <organization> [flags]
 
 - `--org` - Organization name (required)
 - `--framework` - Compliance framework: SOC2, GDPR, HIPAA, PCI-DSS
-- `--output` - Output format: table, json, yaml, csv, html
+- `--output` - Output format for document commands (text, json, yaml)
 - `--severity` - Minimum severity: low, medium, high, critical
 
 ###### `gz git config apply`
@@ -276,7 +319,7 @@ gz git config diff --org <organization> [flags]
 
 - `--org` - Organization name (required)
 - `--baseline` - Baseline configuration file
-- `--output` - Output format: unified, side-by-side, json
+- `--unified` - Unified text diff
 
 #### Webhook Management
 
@@ -346,7 +389,8 @@ gz quality run [path] [flags]
 - `--exclude-tools` - Tools to exclude (comma-separated)
 - `--auto-fix` - Automatically fix issues when possible (default: true)
 - `--parallel` - Run tools in parallel (default: true)
-- `--output` - Output format: text, json, sarif, checkstyle
+- `--report` - Report format (json, html, markdown)
+- `--output-file` - Report file path
 
 **Examples:**
 
@@ -358,7 +402,7 @@ gz quality run
 gz quality run --languages go
 
 # Generate SARIF report
-gz quality run --output sarif --output-file quality.sarif
+gz quality run --report json --output-file quality.json
 ```
 
 ##### `gz quality install`
@@ -513,7 +557,7 @@ gz profile cpu [flags]
 **Key Flags:**
 
 - `--duration` - Profiling duration (default: 30s)
-- `--output` - Output file name
+- `--output-file` - Output file path
 
 ##### `gz profile memory`
 
@@ -806,7 +850,7 @@ gz repo-config audit --org <organization> [flags]
 
 - `--org` - Organization name (required)
 - `--framework` - Compliance framework: SOC2, GDPR, HIPAA, PCI-DSS
-- `--output` - Output format: table, json, yaml, csv, html
+- `--output` - Output format for document commands (text, json, yaml)
 - `--severity` - Minimum severity: low, medium, high, critical
 
 ##### `gz repo-config apply`
@@ -834,7 +878,7 @@ gz repo-config generate --org <organization> [flags]
 **Key Flags:**
 
 - `--template` - Template type: minimal, standard, enterprise
-- `--output` - Output file name
+- `--output-file` - Output file path
 
 ## Configuration
 
@@ -915,7 +959,7 @@ gz git config apply --config security-policy.yaml --org myorg
 gz git webhook create --org myorg --repo service --url https://ci.example.com/webhook
 
 # Generate compliance report
-gz git config audit --org myorg --framework SOC2 --output html
+gz git config validate --config-file repo-config.yaml --json
 ```
 
 ### Development Environment
@@ -939,7 +983,7 @@ gz profile cpu --duration 60s
 
 ```bash
 # Quality checks in CI
-gz quality run --output sarif --fail-on-error
+gz quality run --report json --output-file quality.json
 
 # Repository compliance check
 gz git config audit --org myorg --exit-on-fail

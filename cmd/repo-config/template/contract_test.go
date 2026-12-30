@@ -131,7 +131,7 @@ func captureTemplateStdout(t *testing.T) func() string {
 }
 
 func TestTemplateContractCobraPreserved(t *testing.T) {
-	for _, args := range [][]string{{"validate", "security"}, {"validate", "security", "--strict"}, {"validate", "unknown"}, {"show", "security", "--format", "json"}, {"show", "unknown", "--format", "json"}, {"show"}, {"validate"}} {
+	for _, args := range [][]string{{"validate", "security"}, {"validate", "security", "--strict"}, {"validate", "unknown"}, {"show", "security", "--template-format", "json"}, {"show", "unknown", "--template-format", "json"}, {"show"}, {"validate"}} {
 		command := NewCmd()
 		command.SilenceErrors, command.SilenceUsage = true, true
 		command.SetOut(io.Discard)
@@ -150,7 +150,7 @@ func TestTemplateContractCobraPreserved(t *testing.T) {
 	require.NoError(t, command.Execute())
 	show, _, err := command.Find([]string{"show"})
 	require.NoError(t, err)
-	require.Equal(t, "yaml", show.Flags().Lookup("format").DefValue)
+	require.Equal(t, "yaml", show.Flags().Lookup("template-format").DefValue)
 	validate, _, err := command.Find([]string{"validate"})
 	require.NoError(t, err)
 	require.Equal(t, "false", validate.Flags().Lookup("strict").DefValue)

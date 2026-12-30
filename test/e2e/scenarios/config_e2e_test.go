@@ -128,7 +128,7 @@ func TestSyncloneConfig_GenerateTemplateMinimal_E2E(t *testing.T) {
 		"synclone", "config", "generate", "template",
 		"--template", "minimal",
 		"--var", "GitHubOrg=e2e-org",
-		"--output", "from-template.yaml",
+		"--output-file", "from-template.yaml",
 	)
 
 	helpers.NewCLIAssertions(t, result).
@@ -150,7 +150,7 @@ func TestSyncloneConfig_GenerateDiscover_E2E(t *testing.T) {
 	result := env.RunCommand(
 		"synclone", "config", "generate", "discover",
 		"--path", ".",
-		"--output", "discovered.yaml",
+		"--output-file", "discovered.yaml",
 	)
 
 	helpers.NewCLIAssertions(t, result).

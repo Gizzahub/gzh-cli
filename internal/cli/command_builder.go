@@ -8,12 +8,14 @@ package cli
 import (
 	"context"
 	"fmt"
+	"io"
 	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/env"
 )
 
@@ -25,14 +27,17 @@ type CommonFlags struct {
 	Verbose      bool
 	DryRun       bool
 	Format       string
+	Output       corecli.OutputOptions
+	Writer       io.Writer
 	Filter       string
 	Limit        int
 }
 
 // CommandBuilder provides a fluent interface for building cobra commands with common patterns.
 type CommandBuilder struct {
-	cmd   *cobra.Command
-	flags *CommonFlags
+	cmd    *cobra.Command
+	flags  *CommonFlags
+	output *corecli.OutputV2Flags
 }
 
 // NewCommandBuilder creates a new command builder.
@@ -84,24 +89,28 @@ func (b *CommandBuilder) WithConfigFileFlag() *CommandBuilder {
 	return b
 }
 
-// WithVerboseFlag adds the verbose flag.
-func (b *CommandBuilder) WithVerboseFlag() *CommandBuilder {
-	b.cmd.Flags().BoolVar(&b.flags.Verbose, "verbose", false, "Enable verbose output")
-	return b
-}
-
 // WithDryRunFlag adds the dry-run flag.
 func (b *CommandBuilder) WithDryRunFlag() *CommandBuilder {
 	b.cmd.Flags().BoolVar(&b.flags.DryRun, "dry-run", false, "Show what would be done without making changes")
 	return b
 }
 
-// WithFormatFlag adds the format flag with specified options.
-func (b *CommandBuilder) WithFormatFlag(defaultFormat string, validFormats []string) *CommandBuilder {
-	validFormatsStr := fmt.Sprintf("(%s)", joinStrings(validFormats, ", "))
-	help := fmt.Sprintf("Output format %s", validFormatsStr)
-	b.cmd.Flags().StringVar(&b.flags.Format, "format", defaultFormat, help)
+// WithDocumentOutput은 단일 결과를 출력하는 명령의 v2 정책을 등록한다.
+func (b *CommandBuilder) WithDocumentOutput() *CommandBuilder {
+	b.output = &corecli.OutputV2Flags{}
+	corecli.AddOutputV2Flags(b.cmd, b.output)
 	return b
+}
+
+// PrintDocument는 명령별 데이터 구조를 보존하고 배치만 바꾼다.
+func (f *CommonFlags) PrintDocument(data any) error {
+	options := f.Output
+	options.Format = f.Format
+	output := corecli.NewOutput().SetOptions(options)
+	if f.Writer != nil {
+		output.SetWriter(f.Writer)
+	}
+	return output.Print(data)
 }
 
 // WithFilterFlag adds the filter flag for pattern matching.
@@ -156,6 +165,19 @@ func (b *CommandBuilder) WithRunFuncE(runFunc func(ctx context.Context, flags *C
 			ctx = context.Background()
 		}
 
+		b.flags.Verbose, _ = cmd.Flags().GetBool("verbose")
+		b.flags.Writer = cmd.OutOrStdout()
+		if b.output != nil {
+			options, err := b.output.Resolve()
+			if err != nil {
+				return err
+			}
+			b.flags.Output = options
+			b.flags.Format = options.Format
+			if b.flags.Format == "text" {
+				b.flags.Format = FormatTable
+			}
+		}
 		return runFunc(ctx, b.flags, args)
 	}
 

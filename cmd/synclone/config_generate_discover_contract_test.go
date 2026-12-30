@@ -85,7 +85,7 @@ func TestDiscoverContractDepthAndRecursiveFlag(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			output := filepath.Join(t.TempDir(), "generated.yaml")
 			cmd := newConfigGenerateDiscoverCmd()
-			args := []string{"--path", base, "--output", output, "--depth", strconv.Itoa(tc.depth)}
+			args := []string{"--path", base, "--output-file", output, "--depth", strconv.Itoa(tc.depth)}
 			if !tc.recursive {
 				args = append(args, "--recursive=false")
 			}

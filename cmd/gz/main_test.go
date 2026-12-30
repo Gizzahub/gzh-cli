@@ -5,7 +5,9 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -52,6 +54,58 @@ func TestCLIExitStatus(t *testing.T) {
 			}
 			if code != tc.code || !strings.Contains(string(output), tc.text) {
 				t.Fatalf("exit=%d want=%d, output=%s", code, tc.code, output)
+			}
+		})
+	}
+}
+
+// 실제 프로세스에서 자동 감지, 프리셋 우선순위와 오류 스트림을 확인한다.
+func TestCLIOutputV2(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		args    []string
+		compact bool
+		fail    bool
+	}{
+		{"automatic", nil, true, false},
+		{"full", []string{"--json"}, false, false},
+		{"full compact", []string{"--json", "--compact"}, true, false},
+		{"summary pretty", []string{"--summary"}, false, false},
+		{"summary compact", []string{"--llm"}, true, false},
+		{"explicit JSON wins", []string{"--llm", "--json"}, false, false},
+		{"format conflict", []string{"--json", "-f", "yaml"}, false, true},
+		{"diagnostic conflict", []string{"--quiet", "--verbose"}, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+			defer cancel()
+			args := append([]string{"-test.run=^TestCLIProcess$", "--", "version"}, tc.args...)
+			process := exec.CommandContext(ctx, os.Args[0], args...)
+			for _, entry := range os.Environ() {
+				if !strings.HasPrefix(entry, "GZH_OUTPUT=") {
+					process.Env = append(process.Env, entry)
+				}
+			}
+			process.Env = append(process.Env, "HOME="+t.TempDir(), "GZH_CLI_PROCESS_TEST=1", "GZH_DEBUG_SHELL=0", "CODEX_THREAD_ID=fixture")
+			var out, diagnostics bytes.Buffer
+			process.Stdout, process.Stderr = &out, &diagnostics
+			err := process.Run()
+			if ctx.Err() != nil {
+				t.Fatal(ctx.Err())
+			}
+			if tc.fail {
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) || exit.ExitCode() != 1 || out.Len() != 0 || diagnostics.Len() == 0 {
+					t.Fatalf("expected stderr and exit 1, got %v, stdout=%q stderr=%q", err, out.String(), diagnostics.String())
+				}
+				return
+			}
+			var doc map[string]string
+			if err != nil || json.Unmarshal(out.Bytes(), &doc) != nil || doc["version"] == "" || diagnostics.Len() != 0 {
+				t.Fatalf("expected version document, got %v, stdout=%q stderr=%q", err, out.String(), diagnostics.String())
+			}
+			if (strings.Count(out.String(), "\n") == 1) != tc.compact {
+				t.Fatalf("unexpected JSON layout: %q", out.String())
 			}
 		})
 	}

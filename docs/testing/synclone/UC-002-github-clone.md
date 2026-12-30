@@ -7,7 +7,7 @@
 **Command**:
 
 ```bash
-gz synclone github -o ScriptonBasestar
+gz synclone github --org ScriptonBasestar
 ```
 
 **Prerequisites**:
@@ -64,7 +64,7 @@ Exit Code: 0
 ```bash
 # Test successful clone
 export GITHUB_TOKEN="your_token_here"
-result=$(gz synclone github -o ScriptonBasestar 2>&1)
+result=$(gz synclone github --org ScriptonBasestar 2>&1)
 exit_code=$?
 
 # Assertions
@@ -106,7 +106,7 @@ done
 **Large Organization (>100 repos)**:
 
 ```bash
-gz synclone github -o kubernetes
+gz synclone github --org kubernetes
 # Should handle pagination automatically
 # Should show progress for all repositories (not just first 30)
 ```
@@ -114,7 +114,7 @@ gz synclone github -o kubernetes
 **Empty Organization**:
 
 ```bash
-gz synclone github -o empty-test-org-12345
+gz synclone github --org empty-test-org-12345
 # Expected: "📋 Found 0 repositories in organization empty-test-org-12345"
 # Should create target directory but no repository subdirectories
 ```

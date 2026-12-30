@@ -118,7 +118,7 @@ before starting a profiler, querying Git, or writing results and snapshots.
 Existing flags remain available for compatibility; they do not enable execution.
 Use --help to inspect the retained options.`).
 		WithExample("gz doctor benchmark --help").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			return runBenchmarkAnalysis(ctx, flags, benchmarkOptions{
 				packagePattern:      packagePattern,
@@ -149,7 +149,7 @@ Use --help to inspect the retained options.`).
 	cmd.Flags().DurationVar(&duration, "duration", 30*time.Second, "Maximum duration per benchmark")
 	cmd.Flags().BoolVar(&cpuProfile, "cpu-profile", false, "Generate CPU profiling data")
 	cmd.Flags().BoolVar(&memProfile, "mem-profile", false, "Generate memory profiling data")
-	cmd.Flags().StringVar(&outputFile, "output", "", "Output file for benchmark results")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file for benchmark results")
 	cmd.Flags().StringVar(&baselineFile, "baseline", "", "Baseline file for comparison")
 	cmd.Flags().BoolVar(&ciMode, "ci", false, "CI mode with exit codes and artifacts")
 	cmd.Flags().Float64Var(&regressionThreshold, "regression-threshold", 10.0, "Performance regression threshold (%)")

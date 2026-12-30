@@ -15,6 +15,8 @@ import (
 	"github.com/manifoldco/promptui"
 	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // GCPServiceAccount represents a GCP service account.
@@ -116,13 +118,14 @@ Examples:
 	cmd.AddCommand(newServiceAccountActivateCmd())
 	cmd.AddCommand(newServiceAccountShowCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newServiceAccountListCmd() *cobra.Command {
 	var (
-		outputFormat string
-		projectID    string
+		output    corecli.OutputV2Flags
+		projectID string
 	)
 
 	cmd := &cobra.Command{
@@ -133,11 +136,15 @@ func newServiceAccountListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return manager.listServiceAccounts(outputFormat)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return manager.listServiceAccounts(options)
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 	cmd.Flags().StringVarP(&projectID, "project", "p", "", "Project ID (defaults to current project)")
 
 	return cmd
@@ -165,6 +172,7 @@ func newServiceAccountCreateCmd() *cobra.Command {
 
 	_ = cmd.MarkFlagRequired("name") //nolint:errcheck // Required flag setup
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -188,8 +196,9 @@ func newServiceAccountDeleteCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&projectID, "project", "p", "", "Project ID (defaults to current project)")
-	cmd.Flags().BoolVarP(&force, "force", "f", false, "Skip confirmation prompt")
+	cmd.Flags().BoolVar(&force, "force", false, "Skip confirmation prompt")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -211,8 +220,9 @@ func newServiceAccountCreateKeyCmd() *cobra.Command {
 
 	cmd.Flags().StringVarP(&projectID, "project", "p", "", "Project ID (defaults to current project)")
 	cmd.Flags().StringVarP(&keyType, "key-type", "t", "json", "Key file type (json, p12)")
-	cmd.Flags().StringVarP(&outputFile, "output-file", "o", "", "Output file path (defaults to service account name)")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file path (defaults to service account name)")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -236,8 +246,9 @@ func newServiceAccountDeleteKeyCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&projectID, "project", "p", "", "Project ID (defaults to current project)")
-	cmd.Flags().BoolVarP(&force, "force", "f", false, "Skip confirmation prompt")
+	cmd.Flags().BoolVar(&force, "force", false, "Skip confirmation prompt")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -259,11 +270,13 @@ func newServiceAccountActivateCmd() *cobra.Command {
 
 	cmd.Flags().StringVarP(&keyFile, "key-file", "k", "", "Path to service account key file")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newServiceAccountShowCmd() *cobra.Command {
-	var projectID, outputFormat string
+	var projectID string
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "show [SERVICE_ACCOUNT_EMAIL]",
@@ -274,12 +287,16 @@ func newServiceAccountShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return manager.showServiceAccount(args[0], outputFormat)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return manager.showServiceAccount(args[0], options)
 		},
 	}
 
 	cmd.Flags().StringVarP(&projectID, "project", "p", "", "Project ID (defaults to current project)")
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -353,23 +370,24 @@ func (m *GCPServiceAccountManager) getActiveServiceAccount() string {
 	return ""
 }
 
-func (m *GCPServiceAccountManager) listServiceAccounts(format string) error {
-	if len(m.serviceAccounts) == 0 {
+func (m *GCPServiceAccountManager) listServiceAccounts(options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
+	if len(m.serviceAccounts) == 0 && format == "table" {
 		fmt.Println("No service accounts found in project:", m.projectID)
 		return nil
 	}
 
 	switch format {
-	case "json":
-		var accounts []*GCPServiceAccount
+	case "json", "yaml":
+		accounts := make([]*GCPServiceAccount, 0, len(m.serviceAccounts))
 		for _, account := range m.serviceAccounts {
 			accounts = append(accounts, account)
 		}
 
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(accounts)
+		return corecli.NewOutput().SetOptions(options).Print(accounts)
 
 	case "table":
 		table := tablewriter.NewWriter(os.Stdout)
@@ -545,18 +563,19 @@ func (m *GCPServiceAccountManager) activateServiceAccount(email, keyFile string)
 	return nil
 }
 
-func (m *GCPServiceAccountManager) showServiceAccount(email, format string) error {
+func (m *GCPServiceAccountManager) showServiceAccount(email string, options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	account, exists := m.serviceAccounts[email]
 	if !exists {
 		return fmt.Errorf("service account '%s' not found", email)
 	}
 
 	switch format {
-	case "json":
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(account)
+	case "json", "yaml":
+		return corecli.NewOutput().SetOptions(options).Print(account)
 
 	case "table":
 		fmt.Printf("Service Account Details\n")

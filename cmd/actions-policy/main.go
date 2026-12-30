@@ -5,7 +5,6 @@ package actionspolicy
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"os/signal"
@@ -16,6 +15,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/github"
 )
 
@@ -50,6 +50,7 @@ func NewActionsPolicyCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  createPolicy,
 	}
+	corecli.DeclareTextOutput(createCmd)
 
 	enforceCmd := &cobra.Command{
 		Use:   "enforce [policy-id] [org] [repo]",
@@ -58,6 +59,7 @@ func NewActionsPolicyCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(3),
 		RunE:  enforcePolicy,
 	}
+	corecli.DeclareTextOutput(enforceCmd)
 
 	validateCmd := &cobra.Command{
 		Use:   "validate [policy-id] [org] [repo]",
@@ -66,12 +68,12 @@ func NewActionsPolicyCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(3),
 		RunE:  validatePolicy,
 	}
+	corecli.DeclareTextOutput(validateCmd)
 
 	listCmd := &cobra.Command{
 		Use:   "list",
 		Short: "모든 Actions 정책 목록",
 		Long:  "사용 가능한 모든 Actions 정책을 표시합니다",
-		RunE:  listPolicies,
 	}
 
 	showCmd := &cobra.Command{
@@ -79,7 +81,6 @@ func NewActionsPolicyCmd() *cobra.Command {
 		Short: "Actions 정책 세부 정보",
 		Long:  "특정 Actions 정책의 자세한 정보를 표시합니다",
 		Args:  cobra.ExactArgs(1),
-		RunE:  showPolicy,
 	}
 
 	deleteCmd := &cobra.Command{
@@ -89,6 +90,7 @@ func NewActionsPolicyCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  deletePolicy,
 	}
+	corecli.DeclareTextOutput(deleteCmd)
 
 	monitorCmd := &cobra.Command{
 		Use:   "monitor [org]",
@@ -97,6 +99,7 @@ func NewActionsPolicyCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  monitorCompliance,
 	}
+	corecli.DeclareTextOutput(monitorCmd)
 
 	// 서브커맨드 추가
 	cmd.AddCommand(createCmd)
@@ -109,8 +112,15 @@ func NewActionsPolicyCmd() *cobra.Command {
 
 	// 전역 플래그
 	cmd.PersistentFlags().String("token", "", "GitHub 토큰 (GITHUB_TOKEN 환경변수 사용 가능)")
-	cmd.PersistentFlags().String("format", "table", "출력 형식 (table, json, yaml)")
-	cmd.PersistentFlags().Bool("verbose", false, "자세한 로깅 활성화")
+	var listOutput, showOutput corecli.OutputV2Flags
+	corecli.AddOutputV2Flags(listCmd, &listOutput)
+	corecli.AddOutputV2Flags(showCmd, &showOutput)
+	listCmd.RunE = func(cmd *cobra.Command, args []string) error {
+		return listPolicies(cmd, args, &listOutput)
+	}
+	showCmd.RunE = func(cmd *cobra.Command, args []string) error {
+		return showPolicy(cmd, args, &showOutput)
+	}
 
 	// create 커맨드 플래그
 	createCmd.Flags().String("org", "", "대상 조직")
@@ -139,6 +149,7 @@ func NewActionsPolicyCmd() *cobra.Command {
 	monitorCmd.Flags().Bool("continuous", false, "중단될 때까지 지속 실행")
 	monitorCmd.Flags().String("webhook-url", "", "준수성 알림용 웹훅 URL")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -311,11 +322,14 @@ func validatePolicy(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-func listPolicies(cmd *cobra.Command, args []string) error {
+func listPolicies(cmd *cobra.Command, args []string, flags *corecli.OutputV2Flags) error {
 	org, _ := cmd.Flags().GetString("org")
 	tags, _ := cmd.Flags().GetStringSlice("tags")
 	enabledOnly, _ := cmd.Flags().GetBool("enabled-only")
-	format, _ := cmd.Flags().GetString("format")
+	options, err := flags.Resolve()
+	if err != nil {
+		return err
+	}
 
 	logger := &consoleLogger{}
 	apiClient := createAPIClient()
@@ -355,8 +369,8 @@ func listPolicies(cmd *cobra.Command, args []string) error {
 		filtered = append(filtered, policy)
 	}
 
-	if format == "json" {
-		return printJSON(filtered)
+	if options.Format != "text" {
+		return corecli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(filtered)
 	}
 
 	fmt.Printf("📋 Actions Policies\n")
@@ -382,9 +396,12 @@ func listPolicies(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-func showPolicy(cmd *cobra.Command, args []string) error {
+func showPolicy(cmd *cobra.Command, args []string, flags *corecli.OutputV2Flags) error {
 	policyID := args[0]
-	format, _ := cmd.Flags().GetString("format")
+	options, err := flags.Resolve()
+	if err != nil {
+		return err
+	}
 
 	logger := &consoleLogger{}
 	apiClient := createAPIClient()
@@ -395,8 +412,8 @@ func showPolicy(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to get policy: %w", err)
 	}
 
-	if format == "json" {
-		return printJSON(policy)
+	if options.Format != "text" {
+		return corecli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(policy)
 	}
 
 	fmt.Printf("📋 Actions Policy Details\n")
@@ -655,13 +672,6 @@ func printEnforcementResult(result *github.PolicyEnforcementResult) {
 	}
 }
 
-func printJSON(data any) error {
-	encoder := json.NewEncoder(os.Stdout)
-	encoder.SetIndent("", "  ")
-
-	return encoder.Encode(data)
-}
-
 func truncate(s string, length int) string {
 	if len(s) <= length {
 		return s
@@ -678,39 +688,39 @@ func (l *consoleLogger) Debug(msg string, args ...any) {
 }
 
 func (l *consoleLogger) Info(msg string, args ...any) {
-	fmt.Printf("[INFO] %s", msg)
+	fmt.Fprintf(os.Stderr, "[INFO] %s", msg)
 
 	for i := 0; i < len(args); i += 2 {
 		if i+1 < len(args) {
-			fmt.Printf(" %v=%v", args[i], args[i+1])
+			fmt.Fprintf(os.Stderr, " %v=%v", args[i], args[i+1])
 		}
 	}
 
-	fmt.Println()
+	fmt.Fprintln(os.Stderr)
 }
 
 func (l *consoleLogger) Warn(msg string, args ...any) {
-	fmt.Printf("[WARN] %s", msg)
+	fmt.Fprintf(os.Stderr, "[WARN] %s", msg)
 
 	for i := 0; i < len(args); i += 2 {
 		if i+1 < len(args) {
-			fmt.Printf(" %v=%v", args[i], args[i+1])
+			fmt.Fprintf(os.Stderr, " %v=%v", args[i], args[i+1])
 		}
 	}
 
-	fmt.Println()
+	fmt.Fprintln(os.Stderr)
 }
 
 func (l *consoleLogger) Error(msg string, args ...any) {
-	fmt.Printf("[ERROR] %s", msg)
+	fmt.Fprintf(os.Stderr, "[ERROR] %s", msg)
 
 	for i := 0; i < len(args); i += 2 {
 		if i+1 < len(args) {
-			fmt.Printf(" %v=%v", args[i], args[i+1])
+			fmt.Fprintf(os.Stderr, " %v=%v", args[i], args[i+1])
 		}
 	}
 
-	fmt.Println()
+	fmt.Fprintln(os.Stderr)
 }
 
 // Simple API client for CLI.

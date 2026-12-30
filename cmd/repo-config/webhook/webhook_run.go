@@ -6,13 +6,16 @@ package webhook
 import (
 	"context"
 	"fmt"
+	"io"
 
 	"github.com/google/go-github/v66/github"
 	"golang.org/x/oauth2"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // runWebhookList lists all webhooks for a repository.
-func runWebhookList(ctx context.Context, flags *WebhookFlags) error {
+func runWebhookList(ctx context.Context, flags *WebhookFlags, writer io.Writer) error {
 	client := createGitHubClient(flags.Token)
 
 	webhooks, _, err := client.Repositories.ListHooks(ctx, flags.Organization, flags.Repository, nil)
@@ -20,7 +23,18 @@ func runWebhookList(ctx context.Context, flags *WebhookFlags) error {
 		return fmt.Errorf("failed to list webhooks: %w", err)
 	}
 
-	return displayWebhooks(webhooks, flags.OutputFormat)
+	options, err := flags.output.Resolve()
+	if err != nil {
+		return err
+	}
+	if options.Format != "text" {
+		redacted := make([]*webhookDisplay, len(webhooks))
+		for i, hook := range webhooks {
+			redacted[i] = webhookForDisplay(hook)
+		}
+		return corecli.NewOutput().SetWriter(writer).SetOptions(options).Print(redacted)
+	}
+	return displayWebhooks(webhooks, "table")
 }
 
 // runWebhookCreate creates a new webhook.
@@ -132,7 +146,7 @@ func runWebhookDelete(ctx context.Context, flags *WebhookFlags) error {
 }
 
 // runWebhookGet gets details of a specific webhook.
-func runWebhookGet(ctx context.Context, flags *WebhookFlags) error {
+func runWebhookGet(ctx context.Context, flags *WebhookFlags, writer io.Writer) error {
 	client := createGitHubClient(flags.Token)
 
 	hook, _, err := client.Repositories.GetHook(ctx, flags.Organization, flags.Repository, flags.ID)
@@ -140,7 +154,14 @@ func runWebhookGet(ctx context.Context, flags *WebhookFlags) error {
 		return fmt.Errorf("failed to get webhook: %w", err)
 	}
 
-	return displayWebhook(hook, flags.OutputFormat)
+	options, err := flags.output.Resolve()
+	if err != nil {
+		return err
+	}
+	if options.Format != "text" {
+		return corecli.NewOutput().SetWriter(writer).SetOptions(options).Print(webhookForDisplay(hook))
+	}
+	return displayWebhook(hook, "table")
 }
 
 // createGitHubClient creates a GitHub API client.

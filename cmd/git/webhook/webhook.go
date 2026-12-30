@@ -12,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/github"
 )
 
@@ -50,6 +51,7 @@ func newWebhookCmdWithFactory(factory func() github.WebhookService) *cobra.Comma
 	// Monitoring and testing
 	cmd.AddCommand(newWebhookMonitorCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -73,6 +75,7 @@ func newRepositoryWebhookCmdWithFactory(factory func() github.WebhookService) *c
 		Args:  cobra.ExactArgs(2),
 		RunE:  runCreateRepositoryWebhook,
 	}
+	corecli.DeclareTextOutput(createCmd)
 	createCmd.Flags().String("name", "", "웹훅 이름 (필수)")
 	createCmd.Flags().String("url", "", "웹훅 URL (필수)")
 	createCmd.Flags().StringSlice("events", []string{"push"}, "이벤트 목록")
@@ -96,6 +99,7 @@ func newRepositoryWebhookCmdWithFactory(factory func() github.WebhookService) *c
 		Args:  cobra.ExactArgs(2),
 		RunE:  runListRepositoryWebhooks,
 	}
+	corecli.DeclareTextOutput(listCmd)
 
 	// Get
 	getCmd := &cobra.Command{
@@ -105,6 +109,7 @@ func newRepositoryWebhookCmdWithFactory(factory func() github.WebhookService) *c
 		Args:  cobra.ExactArgs(3),
 		RunE:  runGetRepositoryWebhook,
 	}
+	corecli.DeclareTextOutput(getCmd)
 
 	// Update
 	updateCmd := &cobra.Command{
@@ -116,6 +121,7 @@ func newRepositoryWebhookCmdWithFactory(factory func() github.WebhookService) *c
 			return runUpdateRepositoryWebhookWithService(cmd, args, factory())
 		},
 	}
+	corecli.DeclareTextOutput(updateCmd)
 	updateCmd.Flags().String("name", "", "웹훅 이름")
 	updateCmd.Flags().String("url", "", "웹훅 URL")
 	updateCmd.Flags().StringSlice("events", nil, "이벤트 목록")
@@ -129,9 +135,11 @@ func newRepositoryWebhookCmdWithFactory(factory func() github.WebhookService) *c
 		Args:  cobra.ExactArgs(3),
 		RunE:  runDeleteRepositoryWebhook,
 	}
+	corecli.DeclareTextOutput(deleteCmd)
 
 	cmd.AddCommand(createCmd, listCmd, getCmd, updateCmd, deleteCmd)
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -151,6 +159,7 @@ func newOrganizationWebhookCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runCreateOrganizationWebhook,
 	}
+	corecli.DeclareTextOutput(createCmd)
 	createCmd.Flags().String("name", "", "웹훅 이름 (필수)")
 	createCmd.Flags().String("url", "", "웹훅 URL (필수)")
 	createCmd.Flags().StringSlice("events", []string{"repository"}, "이벤트 목록")
@@ -174,9 +183,11 @@ func newOrganizationWebhookCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runListOrganizationWebhooks,
 	}
+	corecli.DeclareTextOutput(listCmd)
 
 	cmd.AddCommand(createCmd, listCmd)
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -202,6 +213,7 @@ func newBulkWebhookCmdWithFactory(factory func() github.WebhookService) *cobra.C
 			return runBulkCreateWebhooksWithService(cmd, args, factory())
 		},
 	}
+	corecli.DeclareTextOutput(createCmd)
 	createCmd.Flags().String("name", "", "웹훅 이름 (필수)")
 	createCmd.Flags().String("url", "", "웹훅 URL (필수)")
 	createCmd.Flags().StringSlice("events", []string{"push"}, "이벤트 목록")
@@ -218,6 +230,7 @@ func newBulkWebhookCmdWithFactory(factory func() github.WebhookService) *cobra.C
 
 	cmd.AddCommand(createCmd)
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -237,6 +250,7 @@ func newWebhookMonitorCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(3),
 		RunE:  runTestWebhook,
 	}
+	corecli.DeclareTextOutput(testCmd)
 
 	// Get deliveries
 	deliveriesCmd := &cobra.Command{
@@ -246,9 +260,11 @@ func newWebhookMonitorCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(3),
 		RunE:  runGetWebhookDeliveries,
 	}
+	corecli.DeclareTextOutput(deliveriesCmd)
 
 	cmd.AddCommand(testCmd, deliveriesCmd)
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -266,6 +282,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Short: "웹훅 정책 관리",
 		Long:  "조직의 웹훅 정책을 생성, 조회, 수정, 삭제합니다. 현재 CLI 실행은 지원하지 않습니다.",
 	}
+	corecli.DeclareTextOutput(policyCmd)
 
 	// Create policy
 	createPolicyCmd := &cobra.Command{
@@ -275,6 +292,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(2),
 		RunE:  runCreateWebhookPolicy,
 	}
+	corecli.DeclareTextOutput(createPolicyCmd)
 
 	// List policies
 	listPoliciesCmd := &cobra.Command{
@@ -284,6 +302,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runListWebhookPolicies,
 	}
+	corecli.DeclareTextOutput(listPoliciesCmd)
 
 	// Apply policies
 	applyPoliciesCmd := &cobra.Command{
@@ -293,6 +312,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runApplyWebhookPolicies,
 	}
+	corecli.DeclareTextOutput(applyPoliciesCmd)
 	applyPoliciesCmd.Flags().StringSlice("policies", nil, "적용할 정책 ID 목록 (비어있으면 모든 정책)")
 	applyPoliciesCmd.Flags().StringSlice("repos", nil, "대상 리포지토리 목록 (비어있으면 모든 리포지토리)")
 	applyPoliciesCmd.Flags().Bool("dry-run", false, "실제 적용 없이 미리보기")
@@ -306,6 +326,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runPreviewWebhookPolicies,
 	}
+	corecli.DeclareTextOutput(previewPoliciesCmd)
 	previewPoliciesCmd.Flags().StringSlice("policies", nil, "미리볼 정책 ID 목록")
 	previewPoliciesCmd.Flags().StringSlice("repos", nil, "대상 리포지토리 목록")
 
@@ -317,6 +338,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Short: "조직 설정 관리",
 		Long:  "조직의 기본 웹훅 설정을 관리합니다. 현재 CLI 실행은 지원하지 않습니다.",
 	}
+	corecli.DeclareTextOutput(orgConfigCmd)
 
 	// Get org config
 	getOrgConfigCmd := &cobra.Command{
@@ -326,6 +348,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runGetOrganizationWebhookConfig,
 	}
+	corecli.DeclareTextOutput(getOrgConfigCmd)
 
 	// Update org config
 	updateOrgConfigCmd := &cobra.Command{
@@ -335,6 +358,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(2),
 		RunE:  runUpdateOrganizationWebhookConfig,
 	}
+	corecli.DeclareTextOutput(updateOrgConfigCmd)
 
 	// Validate org config
 	validateOrgConfigCmd := &cobra.Command{
@@ -344,6 +368,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runValidateWebhookConfig,
 	}
+	corecli.DeclareTextOutput(validateOrgConfigCmd)
 
 	orgConfigCmd.AddCommand(getOrgConfigCmd, updateOrgConfigCmd, validateOrgConfigCmd)
 
@@ -353,6 +378,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Short: "웹훅 리포트 생성",
 		Long:  "웹훅 사용 현황과 규정 준수 리포트를 생성합니다. 현재 CLI 실행은 지원하지 않습니다.",
 	}
+	corecli.DeclareTextOutput(reportCmd)
 
 	// Compliance report
 	complianceCmd := &cobra.Command{
@@ -362,6 +388,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runWebhookComplianceReport,
 	}
+	corecli.DeclareTextOutput(complianceCmd)
 
 	// Inventory report
 	inventoryCmd := &cobra.Command{
@@ -371,6 +398,7 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runWebhookInventoryReport,
 	}
+	corecli.DeclareTextOutput(inventoryCmd)
 
 	// Sync webhooks
 	syncCmd := &cobra.Command{
@@ -380,11 +408,13 @@ func newWebhookConfigCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE:  runSyncWebhooks,
 	}
+	corecli.DeclareTextOutput(syncCmd)
 
 	reportCmd.AddCommand(complianceCmd, inventoryCmd, syncCmd)
 
 	cmd.AddCommand(policyCmd, orgConfigCmd, reportCmd)
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

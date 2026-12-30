@@ -6,6 +6,7 @@ package synclone
 import (
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 )
 
@@ -28,5 +29,6 @@ This command provides tools for working with synclone configuration files:
 	cmd.AddCommand(newConfigValidateCmd())
 	cmd.AddCommand(newConfigConvertCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

@@ -30,7 +30,7 @@ This command shows repository details including:
 - Security settings summary
 
 Output formats:
-- table: Human-readable table format (default)
+- text: Human-readable table format
 - json: JSON format for programmatic use
 - yaml: YAML format for configuration export
 
@@ -43,8 +43,7 @@ Examples:
 		WithOrganizationFlag(true).
 		WithTokenFlag().
 		WithConfigFileFlag().
-		WithVerboseFlag().
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithFilterFlag().
 		WithLimitFlag(0).
 		WithCustomBoolFlag("show-config", false, "Include detailed configuration", &showConfig).
@@ -55,14 +54,15 @@ Examples:
 			flags.ConfigFile = commonFlags.ConfigFile
 			flags.Verbose = commonFlags.Verbose
 
-			return runListCommand(ctx, flags, commonFlags.Filter, commonFlags.Format, showConfig, commonFlags.Limit)
+			return runListCommand(ctx, flags, commonFlags.Filter, commonFlags, showConfig, commonFlags.Limit)
 		})
 
 	return builder.Build()
 }
 
 // runListCommand executes the list command.
-func runListCommand(ctx context.Context, flags GlobalFlags, filter, format string, showConfig bool, limit int) error {
+func runListCommand(ctx context.Context, flags GlobalFlags, filter string, output *cli.CommonFlags, showConfig bool, limit int) error {
+	format := output.Format
 	if flags.Organization == "" {
 		return fmt.Errorf("organization is required (use --org flag)")
 	}
@@ -92,6 +92,9 @@ func runListCommand(ctx context.Context, flags GlobalFlags, filter, format strin
 	}
 
 	// Display results
+	if format == "json" || format == "yaml" {
+		return output.PrintDocument(repositories)
+	}
 	return displayRepositoryList(repositories, format, showConfig)
 }
 

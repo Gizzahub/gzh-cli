@@ -4,11 +4,13 @@
 package template
 
 import (
-	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 const (
@@ -43,12 +45,13 @@ Use --help on a subcommand to inspect retained flags.`,
 	cmd.AddCommand(newTemplateShowCmd())
 	cmd.AddCommand(newTemplateValidateCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // newTemplateListCmd lists available templates.
 func newTemplateListCmd() *cobra.Command {
-	var format string
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -62,11 +65,15 @@ Examples:
   gz repo-config template list              # List all templates
   gz repo-config template list --format json  # JSON output`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runTemplateListCommand(format)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return listTemplates(cmd.OutOrStdout(), options)
 		},
 	}
 
-	cmd.Flags().StringVar(&format, "format", formatTable, "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -89,8 +96,9 @@ not found; no remote or custom template store is queried.`,
 		},
 	}
 
-	cmd.Flags().StringVar(&format, "format", formatYAML, "Output format (yaml, json)")
+	cmd.Flags().StringVar(&format, "template-format", formatYAML, "Template format (yaml only)")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -114,11 +122,17 @@ is implemented. Execution returns an error; --strict does not enable validation.
 
 	cmd.Flags().BoolVar(&strict, "strict", false, "Enable strict validation mode")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // runTemplateListCommand executes the template list command.
 func runTemplateListCommand(format string) error {
+	return listTemplates(os.Stdout, corecli.OutputOptions{Format: format})
+}
+
+func listTemplates(writer io.Writer, options corecli.OutputOptions) error {
+	format := options.Format
 	// 내장 catalog이며 원격 저장소 상태를 관측한 결과가 아니다.
 	templates := []ConfigTemplate{
 		{
@@ -169,13 +183,13 @@ func runTemplateListCommand(format string) error {
 	}
 
 	switch format {
-	case formatTable:
+	case formatTable, "text":
 		fmt.Printf("📋 Available Repository Configuration Templates\n")
 		fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 		fmt.Println()
 		displayTemplateTable(templates)
-	case formatJSON:
-		return displayTemplateJSON(templates)
+	case formatJSON, formatYAML:
+		return corecli.NewOutput().SetWriter(writer).SetOptions(options).Print(map[string]any{"templates": templates, "count": len(templates)})
 	default:
 		return fmt.Errorf("unsupported format: %s", format)
 	}
@@ -253,17 +267,6 @@ func displayTemplateTable(templates []ConfigTemplate) {
 }
 
 // displayTemplateJSON displays templates in JSON format.
-func displayTemplateJSON(templates []ConfigTemplate) error {
-	jsonData := map[string]any{"templates": templates, "count": len(templates)}
-	jsonBytes, err := json.MarshalIndent(jsonData, "", "  ")
-	if err != nil {
-		return err
-	}
-	_, err = fmt.Fprintln(os.Stdout, string(jsonBytes))
-	return err
-}
-
-// getTemplateConfiguration returns the two built-in YAML examples.
 func getTemplateConfiguration(templateName string) string {
 	templates := map[string]string{
 		"security": `# Security Template Configuration

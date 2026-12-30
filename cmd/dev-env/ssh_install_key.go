@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // CreateInstallKeySimpleCommand creates a simple install-key command using system SSH.
@@ -52,6 +54,7 @@ Examples:
 	cmd.MarkFlagRequired("user")
 	cmd.MarkFlagRequired("public-key")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -147,6 +150,7 @@ Examples:
 	// Either public-key or config must be specified
 	cmd.MarkFlagsOneRequired("public-key", "config")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -267,6 +271,7 @@ Examples:
 
 	cmd.Flags().StringVar(&configName, "config", "", "Name of saved SSH configuration")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

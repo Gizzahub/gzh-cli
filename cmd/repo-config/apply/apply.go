@@ -6,6 +6,7 @@ package apply
 import (
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/services"
 )
 
@@ -22,11 +23,11 @@ type GlobalFlags struct {
 
 // addGlobalFlags adds common flags to a command.
 func addGlobalFlags(cmd *cobra.Command, flags *GlobalFlags) {
-	cmd.Flags().StringVarP(&flags.Organization, "org", "o", "", "GitHub organization name")
+	cmd.Flags().StringVar(&flags.Organization, "org", "", "GitHub organization name")
 	cmd.Flags().StringVarP(&flags.ConfigFile, "config", "c", "", "Configuration file path")
 	cmd.Flags().StringVarP(&flags.Token, "token", "t", "", "GitHub personal access token")
 	cmd.Flags().BoolVar(&flags.DryRun, "dry-run", false, "Preview changes without applying")
-	cmd.Flags().BoolVarP(&flags.Verbose, "verbose", "v", false, "Verbose output")
+	cmd.Flags().BoolVar(&flags.Verbose, "details", false, "Verbose output")
 	cmd.Flags().IntVar(&flags.Parallel, "parallel", 5, "Number of parallel operations")
 	cmd.Flags().StringVar(&flags.Timeout, "timeout", "30s", "API timeout duration")
 }
@@ -91,5 +92,6 @@ Existing flags remain available for compatibility.`,
 	cmd.Flags().BoolVar(&interactive, "interactive", false, "Enable interactive mode")
 	cmd.Flags().BoolVar(&force, "force", false, "Force apply without confirmation")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

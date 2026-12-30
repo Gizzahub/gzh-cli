@@ -23,7 +23,7 @@ func NewDevEnvCmd(appCtx *app.AppContext) *cobra.Command {
 	_ = appCtx // Reserved for future app context integration
 
 	// Use the external dev-env implementation
-	cmd := devenvcmd.NewRootCmd()
+	cmd := devenvcmd.NewEmbeddedCmd()
 
 	// Customize command metadata for gzh-cli context
 	cmd.Use = "dev-env"

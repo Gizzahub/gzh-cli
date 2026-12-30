@@ -12,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/env"
 )
 
@@ -42,12 +43,13 @@ Examples:
   gz ide list
 
   # List with verbose information
-  gz ide list --verbose`,
+  gz ide list --details`,
 		RunE: o.runList,
 	}
 
-	cmd.Flags().BoolVar(&o.verbose, "verbose", false, "Show detailed information")
+	cmd.Flags().BoolVar(&o.verbose, "details", false, "Show detailed information")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

@@ -41,7 +41,7 @@ gz repo-config webhook list --org myorg --repo myrepo
 gz repo-config webhook list --org myorg --repo myrepo --output json
 
 # 테이블 형식으로 출력 (기본값)
-gz repo-config webhook list --org myorg --repo myrepo --output table
+gz repo-config webhook list --org myorg --repo myrepo --output text
 ```
 
 ### 웹훅 생성

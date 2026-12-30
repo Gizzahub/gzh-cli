@@ -77,7 +77,7 @@ Examples:
   gz doctor setup --dry-run               # Preview setup steps
   gz doctor setup --force                 # Force reinstall existing tools`).
 		WithExample("gz doctor setup dev --force").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			// Determine setup type from argument or flag
 			selectedSetupType := setupType
@@ -113,7 +113,7 @@ type setupOptions struct {
 }
 
 func runAutomatedSetup(ctx context.Context, flags *cli.CommonFlags, opts setupOptions) error {
-	logger := logger.NewSimpleLogger("doctor-setup")
+	logger := logger.NewSimpleLoggerWithWriter("doctor-setup", os.Stderr)
 
 	startTime := time.Now()
 
@@ -149,6 +149,9 @@ func runAutomatedSetup(ctx context.Context, flags *cli.CommonFlags, opts setupOp
 
 	if opts.dryRun {
 		logger.Info("Dry run mode - showing setup steps without execution")
+		if flags.Format == "json" || flags.Format == "yaml" {
+			return flags.PrintDocument(map[string]any{"dry_run": true, "steps": setupSteps})
+		}
 		return displaySetupSteps(setupSteps, flags)
 	}
 
@@ -192,11 +195,10 @@ func runAutomatedSetup(ctx context.Context, flags *cli.CommonFlags, opts setupOp
 	}
 
 	// Generate output
-	formatter := cli.NewOutputFormatter(flags.Format)
 
 	switch flags.Format {
 	case "json", "yaml":
-		return formatter.FormatOutput(report)
+		return flags.PrintDocument(report)
 	default:
 		return displaySetupReport(report)
 	}

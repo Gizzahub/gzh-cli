@@ -12,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	synclonepkg "github.com/gizzahub/gzh-cli/pkg/synclone"
 )
@@ -33,6 +34,7 @@ The two directories are not combined, and resume keeps writing under the clone t
 	cmd.AddCommand(newBulkCloneStateShowCmd())
 	cmd.AddCommand(newBulkCloneStateCleanCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -43,6 +45,7 @@ func newBulkCloneStateListCmd() *cobra.Command {
 		RunE:  runStateList,
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -58,7 +61,7 @@ func newBulkCloneStateShowCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&provider, "provider", "p", "", "Provider (github, gitlab)")
-	cmd.Flags().StringVarP(&organization, "organization", "o", "", "Organization/group name")
+	cmd.Flags().StringVar(&organization, "organization", "", "Organization/group name")
 	if err := cmd.MarkFlagRequired("provider"); err != nil {
 		// Error marking flag required is unlikely in practice
 		panic(err)
@@ -68,6 +71,7 @@ func newBulkCloneStateShowCmd() *cobra.Command {
 		panic(err)
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -87,13 +91,14 @@ func newBulkCloneStateCleanCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&provider, "provider", "p", "", "Provider (github, gitlab)")
-	cmd.Flags().StringVarP(&organization, "organization", "o", "", "Organization/group name")
+	cmd.Flags().StringVar(&organization, "organization", "", "Organization/group name")
 	cmd.Flags().BoolVar(&all, "all", false, "Clean all saved states")
 
 	// Either --all or both --provider and --organization must be specified
 	cmd.MarkFlagsOneRequired("all", "provider")
 	cmd.MarkFlagsRequiredTogether("provider", "organization")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

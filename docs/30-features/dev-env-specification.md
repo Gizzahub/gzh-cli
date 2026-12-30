@@ -357,7 +357,7 @@ gz dev-env status                               # Show all services status
 gz dev-env status --service aws                 # Show specific service status
 gz dev-env status --format json                 # Output as JSON
 gz dev-env status --check-health                # Include health checks
-gz dev-env status --watch                       # Real-time status updates
+gz dev-env status --watch --output text                       # Real-time status updates
 ```
 
 ## Configuration
@@ -452,7 +452,7 @@ gz dev-env docker context switch prod-remote
 gz dev-env switch-all --env production
 
 # Check current status
-gz dev-env status --format table
+gz dev-env status --output text
 ```
 
 ### Interactive Management
@@ -462,7 +462,7 @@ gz dev-env status --format table
 gz dev-env tui
 
 # Monitor all services in real-time
-gz dev-env status --watch
+gz dev-env status --watch --output text
 ```
 
 ### Service-Specific Operations

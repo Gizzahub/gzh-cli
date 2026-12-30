@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/synclone/template"
 )
 
@@ -46,7 +47,7 @@ Examples:
   gz synclone config generate template --list-templates
 
   # Generate from enterprise template
-  gz synclone config generate template --template enterprise --output config.yaml
+  gz synclone config generate template --template enterprise --output-file config.yaml
 
   # Generate with variables
   gz synclone config generate template --template enterprise --var CompanyOrg=mycompany --var CompanyGroup=mygroup
@@ -59,12 +60,13 @@ Examples:
 	}
 
 	cmd.Flags().StringVarP(&templateName, "template", "t", "", "Template name to use")
-	cmd.Flags().StringVarP(&outputFile, "output", "o", "synclone-template.yaml", "Output configuration file")
+	cmd.Flags().StringVar(&outputFile, "output-file", "synclone-template.yaml", "Output configuration file")
 	cmd.Flags().BoolVar(&listTemplates, "list-templates", false, "List available templates")
 	cmd.Flags().StringVar(&templateDir, "template-dir", "", "Custom template directory")
 	cmd.Flags().StringSliceVar(&variables, "var", []string{}, "Template variables in key=value format")
 	cmd.Flags().BoolVarP(&interactiveVar, "interactive", "i", false, "Interactive variable input")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

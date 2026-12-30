@@ -12,6 +12,7 @@ import (
 )
 
 func TestVersionCommand(t *testing.T) {
+	t.Setenv("GZH_OUTPUT", "text")
 	tests := []struct {
 		name     string
 		version  string

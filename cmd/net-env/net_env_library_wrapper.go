@@ -17,5 +17,5 @@ import (
 //   - watch: Continuously monitor network changes
 //   - profile: List and show profile configurations
 func LibraryNetEnvCmd() *cobra.Command {
-	return netenvlib.NewRootCmd()
+	return netenvlib.NewEmbeddedCmd()
 }

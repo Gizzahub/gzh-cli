@@ -14,6 +14,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/idecore"
 )
 
@@ -132,10 +133,11 @@ Examples:
 		RunE: o.runOpen,
 	}
 
-	cmd.Flags().BoolVar(&o.verbose, "verbose", false, "Show detailed execution information")
+	cmd.Flags().BoolVar(&o.verbose, "details", false, "Show detailed execution information")
 	cmd.Flags().BoolVar(&o.background, "background", false, "Run IDE in background (don't wait for exit)")
 	cmd.Flags().BoolVar(&o.wait, "wait", false, "Wait for IDE to exit (opposite of background)")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

@@ -7,7 +7,7 @@
 **Command**:
 
 ```bash
-gz synclone github -o kubernetes
+gz synclone github --org kubernetes
 ```
 
 **Prerequisites**:
@@ -64,7 +64,7 @@ Exit Code: 0
 ```bash
 # Test pagination with kubernetes organization (79 repos)
 export GITHUB_TOKEN="your_token_here"
-result=$(gz synclone github -o kubernetes 2>&1)
+result=$(gz synclone github --org kubernetes 2>&1)
 exit_code=$?
 
 # Critical assertion - Pagination worked correctly
@@ -94,11 +94,11 @@ assert_directory_exists "./kubernetes/externaljwt"       # Last repo
 
 ```bash
 # Test with small organization (ScriptonBasestar - 37 repos)
-result=$(gz synclone github -o ScriptonBasestar 2>&1)
+result=$(gz synclone github --org ScriptonBasestar 2>&1)
 assert_contains "$result" "📋 Found 37 repositories"
 
 # Test with medium organization (should handle any size)
-result=$(gz synclone github -o medium-org 2>&1)
+result=$(gz synclone github --org medium-org 2>&1)
 assert_contains "$result" "📋 Found"
 ```
 

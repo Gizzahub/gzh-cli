@@ -71,7 +71,7 @@ func TestCloneResumeDispatch(t *testing.T) {
 	cmd.SetErr(io.Discard)
 	cmd.SilenceUsage = true
 	cmd.SilenceErrors = true
-	cmd.SetArgs([]string{"--resume", session.ID, "--parallel", "2", "--max-retries", "1", "--format", "table", "--quiet"})
+	cmd.SetArgs([]string{"--resume", session.ID, "--parallel", "2", "--max-retries", "1", "--progress-format", "table", "--no-progress"})
 	require.NoError(t, cmd.Execute())
 	require.Equal(t, 1, calls)
 	clones := runner.CloneArgs()
@@ -138,7 +138,7 @@ func TestCloneRequiredAndConflictingFlags(t *testing.T) {
 		{"--org", "testorg"},
 		{"--resume", "session", "--provider", "github"},
 		{"--resume", "session", "--org", "testorg"},
-		{"--resume", "session", "--quiet", "--verbose"},
+		{"--resume", "session", "--no-progress", "--details"},
 	} {
 		t.Run(jsonName(args), func(t *testing.T) {
 			real := getCloneProvider

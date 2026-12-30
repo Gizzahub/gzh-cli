@@ -19,6 +19,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/errors"
 	"github.com/gizzahub/gzh-cli/internal/logger"
 )
@@ -75,10 +76,11 @@ var (
 )
 
 func init() {
+	corecli.DeclareTextOutput(DoctorCmd)
 	DoctorCmd.Flags().StringVar(&reportFile, "report", "", "Output detailed report to file")
 	DoctorCmd.Flags().BoolVar(&quickMode, "quick", false, "Run quick checks only")
 	DoctorCmd.Flags().BoolVar(&attemptFix, "fix", false, "Attempt to fix detected issues")
-	DoctorCmd.Flags().BoolVar(&verbose, "verbose", false, "Show verbose output")
+	DoctorCmd.Flags().BoolVar(&verbose, "details", false, "Show diagnostic details")
 
 	// Add subcommands
 	DoctorCmd.AddCommand(newGodocCmd())

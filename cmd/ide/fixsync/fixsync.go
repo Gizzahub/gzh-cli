@@ -13,6 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/env"
 )
 
@@ -49,13 +50,14 @@ Examples:
   gz ide fix-sync --product PyCharm2024.3
 
   # Verbose mode with detailed output
-  gz ide fix-sync --verbose`,
+  gz ide fix-sync --details`,
 		RunE: o.runFixSync,
 	}
 
 	cmd.Flags().StringVar(&o.product, "product", "", "Specific JetBrains product to fix")
-	cmd.Flags().BoolVar(&o.verbose, "verbose", false, "Show detailed information")
+	cmd.Flags().BoolVar(&o.verbose, "details", false, "Show detailed information")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

@@ -37,7 +37,7 @@ func TestDoctorCmdCreation(t *testing.T) {
 	assert.NotNil(t, fixFlag)
 	assert.Equal(t, "false", fixFlag.DefValue)
 
-	verboseFlag := DoctorCmd.Flags().Lookup("verbose")
+	verboseFlag := DoctorCmd.Flags().Lookup("details")
 	assert.NotNil(t, verboseFlag)
 	assert.Equal(t, "false", verboseFlag.DefValue)
 }
@@ -992,7 +992,7 @@ func TestRunDoctorCommand(t *testing.T) {
 	assert.NotNil(t, DoctorCmd.Flags().Lookup("report"))
 	assert.NotNil(t, DoctorCmd.Flags().Lookup("quick"))
 	assert.NotNil(t, DoctorCmd.Flags().Lookup("fix"))
-	assert.NotNil(t, DoctorCmd.Flags().Lookup("verbose"))
+	assert.NotNil(t, DoctorCmd.Flags().Lookup("details"))
 
 	// Verify subcommands were added in init
 	subcommands := DoctorCmd.Commands()
@@ -1066,10 +1066,10 @@ func TestDoctorCmdComplete(t *testing.T) {
 	assert.Equal(t, "bool", fixFlag.Value.Type())
 	assert.Contains(t, fixFlag.Usage, "fix")
 
-	verboseFlag := cmd.Flags().Lookup("verbose")
+	verboseFlag := cmd.Flags().Lookup("details")
 	assert.NotNil(t, verboseFlag)
 	assert.Equal(t, "bool", verboseFlag.Value.Type())
-	assert.Contains(t, verboseFlag.Usage, "verbose")
+	assert.Contains(t, verboseFlag.Usage, "details")
 }
 
 func TestAllSubcommandFunctionsExist(t *testing.T) {
@@ -1135,7 +1135,7 @@ func TestAllSubcommandFunctionsExist(t *testing.T) {
 		assert.NotNil(t, cmd.RunE)
 
 		// Test metrics specific flags
-		outputFlag := cmd.Flags().Lookup("output")
+		outputFlag := cmd.Flags().Lookup("output-file")
 		assert.NotNil(t, outputFlag)
 	})
 
@@ -1191,7 +1191,7 @@ func TestFlagDefaults(t *testing.T) {
 	fixFlag := cmd.Flags().Lookup("fix")
 	assert.Equal(t, "false", fixFlag.DefValue)
 
-	verboseFlag := cmd.Flags().Lookup("verbose")
+	verboseFlag := cmd.Flags().Lookup("details")
 	assert.Equal(t, "false", verboseFlag.DefValue)
 }
 

@@ -14,6 +14,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/simpleprof"
 )
 
@@ -67,6 +68,7 @@ Examples:
 	cmd.Flags().DurationVar(&duration, "duration", 1*time.Hour, "Total duration to run continuous profiling")
 	cmd.Flags().StringVar(&profileType, "type", "cpu", "Profile type: cpu, memory, goroutine")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -141,7 +143,7 @@ runtime statistics over time.
 Examples:
   gz profile stats
   gz profile stats --interval 5s --count 10
-  gz profile stats --format json`,
+  gz profile stats --sample-format json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			profiler := simpleprof.NewSimpleProfiler("tmp/profiles")
 
@@ -155,8 +157,9 @@ Examples:
 
 	cmd.Flags().DurationVar(&interval, "interval", 0, "Interval for continuous monitoring (e.g., 5s)")
 	cmd.Flags().IntVar(&count, "count", 0, "Number of samples for continuous monitoring (0 = unlimited)")
-	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, json, csv")
+	cmd.Flags().StringVar(&format, "sample-format", "text", "Output format: text, json, csv")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

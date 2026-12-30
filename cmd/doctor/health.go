@@ -182,7 +182,7 @@ Examples:
   gz doctor health --categories cpu,memory         # Monitor specific categories only
   gz doctor health --alert-level critical          # Show only critical alerts`).
 		WithExample("gz doctor health --continuous --interval 60s --alert-level warning").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			return runHealthMonitoring(ctx, flags, healthOptions{
 				continuous: continuous,
@@ -198,10 +198,11 @@ Examples:
 		}).
 		Build()
 
+	cmd.Long += "\nContinuous monitoring and server mode require --output text."
 	cmd.Flags().BoolVar(&continuous, "continuous", false, "Enable continuous monitoring mode")
 	cmd.Flags().DurationVar(&interval, "interval", 30*time.Second, "Monitoring interval for continuous mode")
 	cmd.Flags().StringVar(&alertLevel, "alert-level", "warning", "Alert level threshold (info, warning, critical)")
-	cmd.Flags().StringVar(&outputFile, "output", "", "Output file for health reports")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file for health reports")
 	cmd.Flags().BoolVar(&serverMode, "server", false, "Start HTTP server for health monitoring")
 	cmd.Flags().IntVar(&serverPort, "port", 8080, "Port for HTTP health monitoring server")
 	cmd.Flags().StringSliceVar(&categories, "categories", []string{}, "Health categories to monitor (cpu,memory,disk,network,process,env)")
@@ -224,7 +225,10 @@ type healthOptions struct {
 }
 
 func runHealthMonitoring(ctx context.Context, flags *cli.CommonFlags, opts healthOptions) error {
-	logger := logger.NewSimpleLogger("doctor-health")
+	if (opts.continuous || opts.serverMode) && flags.Format != "table" {
+		return fmt.Errorf("continuous monitoring and server mode require --output text")
+	}
+	logger := logger.NewSimpleLoggerWithWriter("doctor-health", os.Stderr)
 
 	logger.Info(
 		"Starting system health monitoring",
@@ -260,11 +264,10 @@ func runSingleHealthCheck(ctx context.Context, flags *cli.CommonFlags, opts heal
 	}
 
 	// Display results
-	formatter := cli.NewOutputFormatter(flags.Format)
 
 	switch flags.Format {
 	case "json", "yaml":
-		return formatter.FormatOutput(report)
+		return flags.PrintDocument(report)
 	default:
 		return displayHealthResults(report, opts)
 	}

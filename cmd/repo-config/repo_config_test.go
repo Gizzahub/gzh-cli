@@ -32,7 +32,7 @@ func TestGlobalFlags(t *testing.T) {
 	var flags GlobalFlags
 	addGlobalFlags(cmd, &flags)
 
-	expectedFlags := []string{"org", "config", "token", "dry-run", "verbose", "parallel", "timeout"}
+	expectedFlags := []string{"org", "config", "token", "dry-run", "details", "parallel", "timeout"}
 	for _, name := range expectedFlags {
 		assert.NotNil(t, cmd.Flags().Lookup(name))
 	}

@@ -143,10 +143,10 @@ Examples:
   gz doctor metrics                                    # Analyze current directory
   gz doctor metrics --path ./internal                 # Analyze specific path
   gz doctor metrics --threshold 80.0                  # Set quality threshold
-  gz doctor metrics --detailed --output quality.json  # Generate detailed report
+  gz doctor metrics --detailed --output-file quality.json  # Generate detailed report
   gz doctor metrics --only-issues                    # Show issues with the same quality gate`).
 		WithExample("gz doctor metrics --detailed --threshold 85.0").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			return runQualityMetricsAnalysis(ctx, flags, metricsOptions{
 				projectPath:    projectPath,
@@ -163,7 +163,7 @@ Examples:
 
 	cmd.Flags().StringVar(&projectPath, "path", ".", "Project path to analyze")
 	cmd.Flags().BoolVar(&includeTests, "include-tests", true, "Include test files in analysis")
-	cmd.Flags().StringVar(&outputFile, "output", "", "Output file for detailed report")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file for detailed report")
 	cmd.Flags().Float64Var(&threshold, "threshold", 75.0, "Quality score threshold")
 	cmd.Flags().IntVar(&historicalDays, "historical", 7, "Historical days (explicit requests are unsupported; default analysis remains available)")
 	cmd.Flags().BoolVar(&detailedReport, "detailed", false, "Generate detailed per-file analysis")
@@ -309,12 +309,15 @@ func runQualityMetricsAnalysisWithDependencies(ctx context.Context, flags *cli.C
 	return finishQualityReport(report, opts, func() error {
 		writer := deps.output
 		if writer == nil {
-			writer = os.Stdout
+			writer = flags.Writer
+			if writer == nil {
+				writer = os.Stdout
+			}
 		}
-		formatter := cli.NewOutputFormatterWithWriter(flags.Format, writer)
+		flags.Writer = writer
 		switch flags.Format {
 		case "json", "yaml":
-			return formatter.FormatOutput(report)
+			return flags.PrintDocument(report)
 		default:
 			return displayQualityResultsWithWriter(report, opts, writer)
 		}

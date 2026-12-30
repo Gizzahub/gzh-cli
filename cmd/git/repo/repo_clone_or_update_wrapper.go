@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	gitrepo "github.com/gizzahub/gzh-cli-gitforge/pkg/repository"
 	"github.com/gizzahub/gzh-cli/internal/app"
 )
@@ -72,6 +73,7 @@ Examples:
   gz git repo clone-or-update --branch develop --depth 1 https://github.com/user/repo.git`,
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			opts.verbose, _ = cmd.Flags().GetBool("verbose")
 			return opts.run(cmd.Context(), args, appCtx)
 		},
 	}
@@ -83,11 +85,10 @@ Examples:
 		"Specific branch to clone/checkout (default: repository default branch)")
 	cmd.Flags().IntVarP(&opts.depth, "depth", "d", opts.depth,
 		"Create shallow clone with specified depth (0 for full history)")
-	cmd.Flags().BoolVarP(&opts.force, "force", "f", false,
+	cmd.Flags().BoolVar(&opts.force, "force", false,
 		"Force operation even if it might be destructive")
-	cmd.Flags().BoolVarP(&opts.verbose, "verbose", "v", false,
-		"Enable verbose logging")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

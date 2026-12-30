@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	gitinternal "github.com/gizzahub/gzh-cli/internal/git"
 	"github.com/gizzahub/gzh-cli/internal/git/clone"
 	"github.com/gizzahub/gzh-cli/pkg/git/provider"
@@ -97,11 +98,11 @@ using the stable 'gz synclone' command.`,
 	cmd.Flags().StringVar(&opts.UpdatedSince, "updated-since", "", "Only repos updated since date (YYYY-MM-DD)")
 
 	// Output and behavior
-	cmd.Flags().StringVar(&opts.Format, "format", string(clone.FormatProgress),
+	cmd.Flags().StringVar(&opts.Format, "progress-format", string(clone.FormatProgress),
 		fmt.Sprintf("Output format (%s)", formatOutputFormats()))
 	cmd.Flags().BoolVar(&opts.DryRun, "dry-run", false, "Preview repositories without cloning")
-	cmd.Flags().BoolVar(&opts.Quiet, "quiet", false, "Suppress progress output")
-	cmd.Flags().BoolVar(&opts.Verbose, "verbose", false, "Verbose output")
+	cmd.Flags().BoolVar(&opts.Quiet, "no-progress", false, "Suppress progress output")
+	cmd.Flags().BoolVar(&opts.Verbose, "details", false, "Verbose output")
 	cmd.Flags().BoolVar(&opts.CleanupOrphans, "cleanup-orphans", false, "Remove directories not in organization")
 	cmd.Flags().BoolVar(&opts.CreateGZHFile, "create-gzh-file", true, "Create .gzh metadata files")
 
@@ -120,10 +121,11 @@ using the stable 'gz synclone' command.`,
 	// 새 작업에는 provider/org가 필요하지만 재개는 저장된 옵션을 사용한다.
 	cmd.MarkFlagsOneRequired("provider", "resume")
 	cmd.MarkFlagsOneRequired("org", "resume")
-	cmd.MarkFlagsMutuallyExclusive("quiet", "verbose")
+	cmd.MarkFlagsMutuallyExclusive("no-progress", "details")
 	cmd.MarkFlagsMutuallyExclusive("resume", "provider")
 	cmd.MarkFlagsMutuallyExclusive("resume", "org")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

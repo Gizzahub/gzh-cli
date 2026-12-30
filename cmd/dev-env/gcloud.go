@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 type gcloudOptions struct {
@@ -76,6 +78,7 @@ Examples:
 	cmd.AddCommand(newGcloudLoadCmd())
 	cmd.AddCommand(newGcloudListCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -107,10 +110,11 @@ Examples:
 	cmd.Flags().StringVarP(&o.description, "description", "d", "", "Description for the configuration")
 	cmd.Flags().StringVar(&o.configPath, "config-path", o.configPath, "Path to gcloud config directory to save")
 	cmd.Flags().StringVar(&o.storePath, "store-path", o.storePath, "Directory to store saved configurations")
-	cmd.Flags().BoolVarP(&o.force, "force", "f", false, "Overwrite existing saved configuration")
+	cmd.Flags().BoolVar(&o.force, "force", false, "Overwrite existing saved configuration")
 
 	_ = cmd.MarkFlagRequired("name") //nolint:errcheck // Required flag setup
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -137,10 +141,11 @@ Examples:
 	cmd.Flags().StringVarP(&o.name, "name", "n", "", "Name of the saved configuration to load (required)")
 	cmd.Flags().StringVar(&o.configPath, "config-path", o.configPath, "Path where to load the gcloud config")
 	cmd.Flags().StringVar(&o.storePath, "store-path", o.storePath, "Directory where saved configurations are stored")
-	cmd.Flags().BoolVarP(&o.force, "force", "f", false, "Skip backup of current configuration")
+	cmd.Flags().BoolVar(&o.force, "force", false, "Skip backup of current configuration")
 
 	_ = cmd.MarkFlagRequired("name") //nolint:errcheck // Required flag setup
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -163,6 +168,7 @@ Examples:
 
 	cmd.Flags().StringVar(&o.storePath, "store-path", o.storePath, "Directory where saved configurations are stored")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

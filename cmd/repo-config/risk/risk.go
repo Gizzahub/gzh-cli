@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // GlobalFlags represents global flags for all repo-config commands.
@@ -31,7 +33,7 @@ func addGlobalFlags(cmd *cobra.Command, flags *GlobalFlags) {
 	cmd.Flags().StringVar(&flags.ConfigFile, "config-file", "", "Configuration file path")
 	cmd.Flags().StringVar(&flags.Token, "token", "", "GitHub token")
 	cmd.Flags().BoolVar(&flags.DryRun, "dry-run", false, "Show what would be done without making changes")
-	cmd.Flags().BoolVar(&flags.Verbose, "verbose", false, "Enable verbose output")
+	cmd.Flags().BoolVar(&flags.Verbose, "details", false, "Enable verbose output")
 	cmd.Flags().IntVar(&flags.Parallel, "parallel", 5, "Number of parallel operations")
 	cmd.Flags().StringVar(&flags.Timeout, "timeout", "30s", "Request timeout")
 }
@@ -73,12 +75,13 @@ Use --help to inspect retained options.`,
 	addGlobalFlags(cmd, &flags)
 
 	// Add risk assessment-specific flags
-	cmd.Flags().StringVar(&format, "format", "table", "Output format (table, json, csv, html)")
+	cmd.Flags().StringVar(&format, "report-format", "table", "Output format (table, json, csv, html)")
 	cmd.Flags().BoolVar(&includeArchived, "include-archived", false, "Include archived repositories")
 	cmd.Flags().StringVar(&severityFilter, "severity", "", "Filter by severity (low, medium, high, critical)")
-	cmd.Flags().StringVar(&outputFile, "output", "", "Output file path")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file path")
 	cmd.Flags().Float64Var(&riskThreshold, "risk-threshold", 7.0, "Risk score threshold for critical issues")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

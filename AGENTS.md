@@ -45,6 +45,20 @@ exception above.
 See [test targets](.make/test.mk) for coverage and [tooling](.make/tools.mk)
 for mock generation after interface changes.
 
+## CLI output v2
+
+Declare each Cobra command at construction. Use the core `cli.AddOutputV2Flags`
+for a single document, `cli.DeclareTextOutput` for help, text and interactive
+commands, and `cli.DeclarePassthroughOutput` for raw child arguments. Keep
+diagnostics on stderr and global diagnostic flags on the root. Embedded
+libraries supply their own command declarations. A new hidden command also
+needs a policy. The normal CI suite runs [the command tree check](cmd/output_policy_test.go)
+and [the process checks](cmd/gz/main_test.go).
+
+See the [output contract](docs/50-api-reference/50-command-reference.md#cli-output-v2)
+for migration examples. Omit output flags for agent queries unless a specific
+layout or full result is required. Use `--json` for full, indented JSON.
+
 ## Absolute Rules (DO/DON'T)
 
 ### DO

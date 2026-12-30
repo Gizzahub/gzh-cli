@@ -122,7 +122,7 @@ func TestRiskCobraUnsupportedWithoutOutput(t *testing.T) {
 				command.SilenceErrors, command.SilenceUsage = true, true
 				command.SetOut(io.Discard)
 				command.SetErr(io.Discard)
-				command.SetArgs([]string{"--org", "fixture", "--format", format, "--output", path, "--verbose", "--dry-run", "--include-archived", "--severity", "high", "--risk-threshold", "8"})
+				command.SetArgs([]string{"--org", "fixture", "--report-format", format, "--output-file", path, "--details", "--dry-run", "--include-archived", "--severity", "high", "--risk-threshold", "8"})
 				finish := captureRiskStdout(t)
 				err := command.Execute()
 				stdout := finish()
@@ -145,7 +145,7 @@ func TestRiskCobraUnsupportedWithoutOutput(t *testing.T) {
 	command.SetOut(io.Discard)
 	command.SetArgs([]string{"--help"})
 	require.NoError(t, command.Execute())
-	for _, name := range []string{"org", "token", "config-file", "dry-run", "verbose", "parallel", "timeout", "format", "include-archived", "severity", "output", "risk-threshold"} {
+	for _, name := range []string{"org", "token", "config-file", "dry-run", "details", "parallel", "timeout", "report-format", "include-archived", "severity", "output-file", "risk-threshold"} {
 		require.NotNil(t, command.Flags().Lookup(name))
 	}
 	require.Equal(t, "7", command.Flags().Lookup("risk-threshold").DefValue)

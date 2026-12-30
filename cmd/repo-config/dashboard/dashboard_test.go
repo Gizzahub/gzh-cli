@@ -74,7 +74,7 @@ func TestDashboardCommandUnsupported(t *testing.T) {
 	for _, args := range [][]string{
 		{},
 		{"--org", "org"},
-		{"--org", "org", "--dry-run", "--verbose", "--auto-refresh", "--refresh-rate", "1", "--port", "-1"},
+		{"--org", "org", "--dry-run", "--details", "--auto-refresh", "--refresh-rate", "1", "--port", "-1"},
 		{"--org", "org", "--config-file", "missing", "--token", "unused", "--parallel", "2", "--timeout", "1s", "--port", "-1"},
 	} {
 		cmd := NewCmd()
@@ -90,7 +90,7 @@ func TestDashboardCommandUnsupported(t *testing.T) {
 	cmd.SetOut(io.Discard)
 	cmd.SetArgs([]string{"--help"})
 	require.NoError(t, cmd.Execute())
-	for _, name := range []string{"org", "config-file", "token", "dry-run", "verbose", "parallel", "timeout", "port", "auto-refresh", "refresh-rate"} {
+	for _, name := range []string{"org", "config-file", "token", "dry-run", "details", "parallel", "timeout", "port", "auto-refresh", "refresh-rate"} {
 		require.NotNil(t, cmd.Flags().Lookup(name))
 	}
 }

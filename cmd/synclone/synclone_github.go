@@ -16,6 +16,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	internalconfig "github.com/gizzahub/gzh-cli/internal/config"
 	"github.com/gizzahub/gzh-cli/internal/env"
@@ -189,7 +190,7 @@ func newSyncCloneGithubCmd(appCtx *app.AppContext) *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&o.targetPath, "targetPath", "t", o.targetPath, "Target directory (defaults to ./org_name if not specified)")
-	cmd.Flags().StringVarP(&o.orgName, "orgName", "o", o.orgName, "orgName")
+	cmd.Flags().StringVar(&o.orgName, "orgName", o.orgName, "orgName")
 	cmd.Flags().StringVarP(&o.strategy, "strategy", "s", o.strategy, "Sync strategy: reset, pull, or fetch")
 	cmd.Flags().StringVarP(&o.configFile, "config", "c", o.configFile, "Path to config file")
 	cmd.Flags().BoolVar(&o.useConfig, "use-config", false, "Use config file from standard locations")
@@ -244,6 +245,7 @@ func newSyncCloneGithubCmd(appCtx *app.AppContext) *cobra.Command {
 		return nil
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

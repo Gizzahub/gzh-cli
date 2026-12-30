@@ -21,7 +21,7 @@ func NewQualityCmd(appCtx *app.AppContext) *cobra.Command {
 	_ = appCtx // Reserved for future context integration
 
 	// Use the external quality tool implementation
-	cmd := qualitypkg.NewQualityCmd()
+	cmd := qualitypkg.NewEmbeddedCmd()
 
 	// Customize command metadata for gzh-cli context
 	cmd.Use = "quality"

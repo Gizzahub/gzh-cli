@@ -16,6 +16,8 @@ import (
 	"github.com/manifoldco/promptui"
 	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 const (
@@ -110,14 +112,15 @@ Examples:
 	cmd.AddCommand(newAzureSubscriptionValidateCmd())
 	cmd.AddCommand(newAzureSubscriptionTenantCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // newAzureSubscriptionListCmd creates the list subcommand.
 func newAzureSubscriptionListCmd() *cobra.Command {
 	var (
-		outputFormat string
-		tenantID     string
+		output   corecli.OutputV2Flags
+		tenantID string
 	)
 
 	cmd := &cobra.Command{
@@ -146,11 +149,15 @@ Examples:
 			if err != nil {
 				return err
 			}
-			return manager.listSubscriptions(outputFormat, tenantID)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return manager.listSubscriptions(options, tenantID)
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 	cmd.Flags().StringVarP(&tenantID, "tenant", "t", "", "Filter by tenant ID")
 
 	return cmd
@@ -201,12 +208,13 @@ Examples:
 	cmd.Flags().BoolVarP(&interactive, "interactive", "i", false, "Interactive subscription selection")
 	cmd.Flags().StringVarP(&tenantID, "tenant", "t", "", "Tenant ID context")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // newAzureSubscriptionShowCmd creates the show subcommand.
 func newAzureSubscriptionShowCmd() *cobra.Command {
-	var outputFormat string
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "show [SUBSCRIPTION_ID]",
@@ -235,11 +243,16 @@ Examples:
 				subscriptionID = args[0]
 			}
 
-			return manager.showSubscription(subscriptionID, outputFormat)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+
+			return manager.showSubscription(subscriptionID, options)
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -287,6 +300,7 @@ Examples:
 	cmd.Flags().BoolVar(&useDeviceCode, "device-code", false, "Use device code flow for authentication")
 	cmd.Flags().BoolVar(&servicePrincipal, "service-principal", false, "Login using service principal")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -335,6 +349,7 @@ Examples:
 	cmd.Flags().BoolVar(&checkPermissions, "check-permissions", false, "Check role assignments and permissions")
 	cmd.Flags().BoolVar(&checkQuotas, "check-quotas", false, "Check quota and usage limits")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -362,13 +377,14 @@ Examples:
 	cmd.AddCommand(newAzureSubscriptionTenantListCmd())
 	cmd.AddCommand(newAzureSubscriptionTenantSwitchCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newAzureSubscriptionTenantListCmd() *cobra.Command {
-	var outputFormat string
+	var output corecli.OutputV2Flags
 
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List available Azure tenants",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -376,13 +392,19 @@ func newAzureSubscriptionTenantListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return manager.listTenants(outputFormat)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return manager.listTenants(options)
 		},
 	}
+	corecli.AddOutputV2Flags(cmd, &output)
+	return cmd
 }
 
 func newAzureSubscriptionTenantSwitchCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "switch [TENANT_ID]",
 		Short: "Switch to a specific Azure tenant",
 		Args:  cobra.ExactArgs(1),
@@ -394,6 +416,8 @@ func newAzureSubscriptionTenantSwitchCmd() *cobra.Command {
 			return manager.switchTenant(args[0])
 		},
 	}
+	corecli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 // loadSubscriptions loads all Azure subscriptions using Azure CLI.
@@ -493,21 +517,25 @@ func (m *AzureSubscriptionManager) getCurrentSubscription() string {
 }
 
 // listSubscriptions lists all available subscriptions.
-func (m *AzureSubscriptionManager) listSubscriptions(format, tenantID string) error {
-	if len(m.subscriptions) == 0 {
+func (m *AzureSubscriptionManager) listSubscriptions(options corecli.OutputOptions, tenantID string) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
+	if len(m.subscriptions) == 0 && format == "table" {
 		fmt.Println("No Azure subscriptions found. Make sure you are authenticated with Azure CLI.")
 		return nil
 	}
 
 	// Filter by tenant if specified
-	var subscriptions []*AzureSubscription
+	subscriptions := make([]*AzureSubscription, 0, len(m.subscriptions))
 	for _, subscription := range m.subscriptions {
 		if tenantID == "" || subscription.TenantID == tenantID {
 			subscriptions = append(subscriptions, subscription)
 		}
 	}
 
-	if len(subscriptions) == 0 {
+	if len(subscriptions) == 0 && format == "table" {
 		if tenantID != "" {
 			fmt.Printf("No subscriptions found for tenant: %s\n", tenantID)
 		}
@@ -521,11 +549,8 @@ func (m *AzureSubscriptionManager) listSubscriptions(format, tenantID string) er
 	})
 
 	switch format {
-	case outputFormatJSON:
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(subscriptions)
+	case outputFormatJSON, "yaml":
+		return corecli.NewOutput().SetOptions(options).Print(subscriptions)
 
 	case "table":
 		table := tablewriter.NewWriter(os.Stdout)
@@ -649,7 +674,11 @@ func (m *AzureSubscriptionManager) selectSubscriptionInteractively(tenantID stri
 }
 
 // showSubscription shows detailed information about a subscription.
-func (m *AzureSubscriptionManager) showSubscription(subscriptionID, format string) error {
+func (m *AzureSubscriptionManager) showSubscription(subscriptionID string, options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	// Get current subscription if none specified
 	if subscriptionID == "" {
 		subscriptionID = m.getCurrentSubscription()
@@ -664,11 +693,8 @@ func (m *AzureSubscriptionManager) showSubscription(subscriptionID, format strin
 	}
 
 	switch format {
-	case outputFormatJSON:
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(subscription)
+	case outputFormatJSON, "yaml":
+		return corecli.NewOutput().SetOptions(options).Print(subscription)
 
 	case "table":
 		fmt.Printf("Subscription Details\n")
@@ -817,26 +843,31 @@ func (m *AzureSubscriptionManager) validateSubscription(subscriptionID string, c
 }
 
 // listTenants lists all available tenants.
-func (m *AzureSubscriptionManager) listTenants(format string) error {
+func (m *AzureSubscriptionManager) listTenants(options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	// Validate format first before checking data
 	switch format {
-	case outputFormatJSON, "table":
+	case outputFormatJSON, "yaml", "table":
 		// Valid formats
 	default:
 		return fmt.Errorf("unsupported output format: %s", format)
 	}
 
-	if len(m.tenants) == 0 {
+	if len(m.tenants) == 0 && format == "table" {
 		fmt.Println("No Azure tenants found.")
 		return nil
 	}
 
 	switch format {
-	case outputFormatJSON:
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-
-		return encoder.Encode(m.tenants)
+	case outputFormatJSON, "yaml":
+		tenants := m.tenants
+		if tenants == nil {
+			tenants = map[string]string{}
+		}
+		return corecli.NewOutput().SetOptions(options).Print(tenants)
 
 	case "table":
 		table := tablewriter.NewWriter(os.Stdout)

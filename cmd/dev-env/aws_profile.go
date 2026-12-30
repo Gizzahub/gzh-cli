@@ -22,6 +22,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/ini.v1"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/env"
 )
 
@@ -431,12 +432,13 @@ Features:
 		newAWSProfileValidateCmd(),
 	)
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 // newAWSProfileListCmd creates the list command.
 func newAWSProfileListCmd() *cobra.Command {
-	var outputFormat string
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -451,58 +453,55 @@ func newAWSProfileListCmd() *cobra.Command {
 
 			profiles := manager.ListProfiles()
 
-			switch outputFormat {
-			case env.FormatJSON:
-				data, err := json.MarshalIndent(profiles, "", "  ")
-				if err != nil {
-					return err
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			if options.Format != "text" {
+				if profiles == nil {
+					profiles = []*AWSProfile{}
 				}
-				fmt.Println(string(data))
-			case outputFormatTable:
-				fallthrough //nolint:gocritic // Intended fallthrough to default case
-			default:
-				table := tablewriter.NewWriter(os.Stdout)
-				table.Header("Profile", "Region", "Type", "SSO URL", "Account ID", "Active")
+				return corecli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(profiles)
+			}
+			table := tablewriter.NewWriter(os.Stdout)
+			table.Header("Profile", "Region", "Type", "SSO URL", "Account ID", "Active")
 
-				for _, profile := range profiles {
-					var profileType string
-					switch {
-					case profile.SSOStartURL != "":
-						profileType = "SSO"
-					case profile.RoleArn != "":
-						profileType = "AssumeRole"
-					case profile.CredentialProcess != "":
-						profileType = "Process"
-					default:
-						profileType = "Standard"
-					}
-
-					active := ""
-					if profile.IsActive {
-						active = statusActive
-					}
-
-					if err := table.Append(
-						profile.Name,
-						profile.Region,
-						profileType,
-						profile.SSOStartURL,
-						profile.SSOAccountID,
-						active,
-					); err != nil {
-						// Log error but continue processing
-						fmt.Fprintf(os.Stderr, "Warning: failed to add profile to table: %v\n", err)
-					}
+			for _, profile := range profiles {
+				var profileType string
+				switch {
+				case profile.SSOStartURL != "":
+					profileType = "SSO"
+				case profile.RoleArn != "":
+					profileType = "AssumeRole"
+				case profile.CredentialProcess != "":
+					profileType = "Process"
+				default:
+					profileType = "Standard"
 				}
 
-				_ = table.Render() // Ignore render error
+				active := ""
+				if profile.IsActive {
+					active = statusActive
+				}
+
+				if err := table.Append(
+					profile.Name,
+					profile.Region,
+					profileType,
+					profile.SSOStartURL,
+					profile.SSOAccountID,
+					active,
+				); err != nil {
+					// Log error but continue processing
+					fmt.Fprintf(os.Stderr, "Warning: failed to add profile to table: %v\n", err)
+				}
 			}
 
-			return nil
+			return table.Render()
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table, json)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -563,6 +562,7 @@ func newAWSProfileSwitchCmd() *cobra.Command {
 
 	cmd.Flags().BoolVarP(&interactive, "interactive", "i", false, "Interactive profile selection")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -584,6 +584,7 @@ func newAWSProfileLoginCmd() *cobra.Command {
 		},
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -648,6 +649,7 @@ func newAWSProfileShowCmd() *cobra.Command {
 		},
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -728,5 +730,6 @@ func newAWSProfileValidateCmd() *cobra.Command {
 
 	cmd.Flags().BoolVarP(&all, "all", "a", false, "Validate all profiles")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

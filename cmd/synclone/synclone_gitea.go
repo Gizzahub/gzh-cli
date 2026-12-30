@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 )
 
@@ -36,9 +37,10 @@ func newSyncCloneGiteaCmd(appCtx *app.AppContext) *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&o.targetPath, "targetPath", "t", o.targetPath, "targetPath")
-	cmd.Flags().StringVarP(&o.orgName, "orgName", "o", o.orgName, "orgName")
+	cmd.Flags().StringVar(&o.orgName, "orgName", o.orgName, "orgName")
 	cmd.Flags().StringVarP(&o.strategy, "strategy", "s", o.strategy, "Sync strategy: reset, pull, or fetch")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

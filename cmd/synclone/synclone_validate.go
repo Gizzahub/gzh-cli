@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	synclonepkg "github.com/gizzahub/gzh-cli/pkg/synclone"
 )
@@ -46,6 +47,7 @@ This command checks that your configuration file:
 	cmd.Flags().StringVarP(&o.configFile, "config", "c", o.configFile, "Path to config file to validate")
 	cmd.Flags().Bool("use-config", false, "Find and validate config from standard locations")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

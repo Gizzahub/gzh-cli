@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/idecore"
 )
 
@@ -72,7 +73,7 @@ func ideFromCore(core idecore.IDE) IDE {
 }
 
 type statusOptions struct {
-	output  string
+	output  corecli.OutputV2Flags
 	verbose bool
 }
 
@@ -98,7 +99,7 @@ Examples:
   gz ide status
 
   # Show verbose information
-  gz ide status --verbose
+  gz ide status --details
 
   # Output as JSON for scripting
   gz ide status --output json
@@ -108,13 +109,17 @@ Examples:
 		RunE: o.runStatus,
 	}
 
-	cmd.Flags().StringVarP(&o.output, "output", "o", "table", "Output format (table, json, yaml)")
-	cmd.Flags().BoolVar(&o.verbose, "verbose", false, "Show detailed information")
+	corecli.AddOutputV2Flags(cmd, &o.output)
+	cmd.Flags().BoolVar(&o.verbose, "details", false, "Show detailed information")
 
 	return cmd
 }
 
 func (o *statusOptions) runStatus(cmd *cobra.Command, args []string) error {
+	options, err := o.output.Resolve()
+	if err != nil {
+		return err
+	}
 	detector := NewIDEDetector()
 
 	// Get IDEs (prefer cache for status command; cmd.Context() for cancel)
@@ -123,21 +128,15 @@ func (o *statusOptions) runStatus(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to detect IDEs: %w", err)
 	}
 
+	if options.Format != "text" {
+		return corecli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(map[string]any{"ides": ides, "count": len(ides)})
+	}
 	if len(ides) == 0 {
 		fmt.Printf("No IDEs found. Run 'gz ide scan' to detect IDEs.\n")
 		return nil
 	}
 
-	switch o.output {
-	case "json":
-		return o.outputJSON(ides)
-	case "yaml":
-		return o.outputYAML(ides)
-	case "table":
-		fallthrough
-	default:
-		return o.outputTable(ides)
-	}
+	return o.outputTable(ides)
 }
 
 func (o *statusOptions) outputTable(ides []IDE) error {
@@ -231,68 +230,6 @@ func (o *statusOptions) outputTable(ides []IDE) error {
 	fmt.Printf("  gz ide open <name>     # Open IDE in current directory\n")
 	fmt.Printf("  gz ide open <name> .   # Open IDE in current directory\n")
 	fmt.Printf("  gz ide open <name> dir # Open IDE in specified directory\n")
-
-	return nil
-}
-
-func (o *statusOptions) outputJSON(ides []IDE) error {
-	// Simple JSON output without external dependencies
-	fmt.Printf("{\n")
-	fmt.Printf("  \"ides\": [\n")
-
-	for i, ide := range ides {
-		fmt.Printf("    {\n")
-		fmt.Printf("      \"name\": \"%s\",\n", o.escapeJSON(ide.Name))
-		fmt.Printf("      \"executable\": \"%s\",\n", o.escapeJSON(ide.Executable))
-		fmt.Printf("      \"version\": \"%s\",\n", o.escapeJSON(ide.Version))
-		fmt.Printf("      \"type\": \"%s\",\n", o.escapeJSON(ide.Type))
-		fmt.Printf("      \"install_method\": \"%s\",\n", o.escapeJSON(ide.InstallMethod))
-		fmt.Printf("      \"install_path\": \"%s\",\n", o.escapeJSON(ide.InstallPath))
-		fmt.Printf("      \"last_updated\": \"%s\",\n", ide.LastUpdated.Format(time.RFC3339))
-		fmt.Printf("      \"aliases\": [")
-
-		for j, alias := range ide.Aliases {
-			fmt.Printf("\"%s\"", o.escapeJSON(alias))
-			if j < len(ide.Aliases)-1 {
-				fmt.Printf(", ")
-			}
-		}
-		fmt.Printf("]\n")
-		fmt.Printf("    }")
-
-		if i < len(ides)-1 {
-			fmt.Printf(",")
-		}
-		fmt.Printf("\n")
-	}
-
-	fmt.Printf("  ],\n")
-	fmt.Printf("  \"count\": %d\n", len(ides))
-	fmt.Printf("}\n")
-
-	return nil
-}
-
-func (o *statusOptions) outputYAML(ides []IDE) error {
-	// Simple YAML output without external dependencies
-	fmt.Printf("ides:\n")
-
-	for _, ide := range ides {
-		fmt.Printf("  - name: \"%s\"\n", o.escapeYAML(ide.Name))
-		fmt.Printf("    executable: \"%s\"\n", o.escapeYAML(ide.Executable))
-		fmt.Printf("    version: \"%s\"\n", o.escapeYAML(ide.Version))
-		fmt.Printf("    type: \"%s\"\n", o.escapeYAML(ide.Type))
-		fmt.Printf("    install_method: \"%s\"\n", o.escapeYAML(ide.InstallMethod))
-		fmt.Printf("    install_path: \"%s\"\n", o.escapeYAML(ide.InstallPath))
-		fmt.Printf("    last_updated: \"%s\"\n", ide.LastUpdated.Format(time.RFC3339))
-		fmt.Printf("    aliases:\n")
-
-		for _, alias := range ide.Aliases {
-			fmt.Printf("      - \"%s\"\n", o.escapeYAML(alias))
-		}
-	}
-
-	fmt.Printf("count: %d\n", len(ides))
 
 	return nil
 }

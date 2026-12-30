@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/git/provider"
 )
 
@@ -90,8 +91,7 @@ pull requests, and other repository data.`,
 	cmd.Flags().BoolVar(&opts.Force, "force", false, "Skip confirmation prompts")
 
 	// Output options
-	cmd.Flags().StringVar(&opts.Format, "format", "table", "Output format (table, json, yaml)")
-	cmd.Flags().BoolVar(&opts.Quiet, "quiet", false, "Suppress output")
+	cmd.Flags().BoolVar(&opts.Quiet, "no-progress", false, "Suppress progress output")
 
 	// Mark required flags
 	cmd.MarkFlagRequired("provider")
@@ -108,6 +108,7 @@ pull requests, and other repository data.`,
 		return nil
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

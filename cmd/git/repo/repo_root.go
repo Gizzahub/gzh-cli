@@ -5,6 +5,8 @@ package repo
 
 import (
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // NewCmd creates the repository lifecycle root command.
@@ -27,5 +29,6 @@ func NewCmd() *cobra.Command {
 	cmd.AddCommand(newRepoSearchCmd())
 	cmd.AddCommand(newRepoBulkUpdateCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

@@ -25,12 +25,19 @@
 
    ```go
    // cmd/{command}/root.go
-   var rootCmd = &cobra.Command{
+   // Import github.com/gizzahub/gzh-cli-core/cli.
+   rootCmd := &cobra.Command{
        Use:   "command",
        Short: "Description",
        RunE:  runCommand,
    }
+   cli.DeclareTextOutput(rootCmd)
    ```
+
+   For a document, register `cli.AddOutputV2Flags(rootCmd, &output)` with a
+   command-local `cli.OutputV2Flags`. Resolve it before calling the service and
+   render via `cli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options)`.
+   Keep diagnostics on stderr. See [output v2](../50-api-reference/50-command-reference.md#cli-output-v2).
 
 1. **Register in root command**
 
@@ -44,6 +51,9 @@
    ```bash
    touch cmd/{command}/*_test.go
    ```
+
+   The existing CI runs `TestOutputPolicyTree` against the real command tree.
+   Add cases for conflicting flags before effects, machine output and child arguments.
 
 1. **Update documentation**
 
@@ -69,11 +79,8 @@
 
 1. **Local testing**
 
-   - Use `replace` directive in go.mod
-
-   ```go
-   replace github.com/gizzahub/gzh-cli-git => ../gzh-cli-git
-   ```
+   - Use the published module revision in `go.mod` and `go.sum`. Confirm
+     the embedded constructor inherits diagnostics from the host root.
 
 ## Adding Tests
 

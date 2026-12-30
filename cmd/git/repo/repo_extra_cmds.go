@@ -6,10 +6,12 @@ package repo
 import (
 	"context"
 	"fmt"
+	"io"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/git/sync"
 	"github.com/gizzahub/gzh-cli/pkg/git/provider"
 )
@@ -69,22 +71,25 @@ func newRepoSyncCmd() *cobra.Command {
 	// Execution options
 	cmd.Flags().IntVar(&opts.Parallel, "parallel", 1, "Parallel sync workers")
 	cmd.Flags().BoolVar(&opts.DryRun, "dry-run", false, "Preview without making changes")
-	cmd.Flags().BoolVar(&opts.Verbose, "verbose", false, "Verbose output")
+	cmd.Flags().BoolVar(&opts.Verbose, "details", false, "Verbose output")
 
 	cmd.MarkFlagRequired("from")
 	cmd.MarkFlagRequired("to")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newRepoMigrateCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "migrate",
 		Short: "Migrate repositories between platforms",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return fmt.Errorf("migrate command not yet implemented")
 		},
 	}
+	corecli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 // SearchOptions holds flags for repository search.
@@ -99,6 +104,8 @@ type SearchOptions struct {
 	Sort     string
 	Order    string
 	Format   string
+	output   corecli.OutputOptions
+	writer   io.Writer
 	Limit    int
 	Page     int
 }
@@ -112,6 +119,7 @@ func newRepoSearchCmd() *cobra.Command {
 		Page:   1,
 	}
 
+	var output corecli.OutputV2Flags
 	cmd := &cobra.Command{
 		Use:   "search",
 		Short: "Search repositories with advanced filtering",
@@ -128,6 +136,18 @@ unsupported providers or when the query is missing.`,
   # Limit to an organization
   gz git repo search --provider github --query terraform --org myorg --format json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			opts.output, opts.writer = options, cmd.OutOrStdout()
+			opts.Format = options.Format
+			if opts.Format == "text" {
+				opts.Format = "table"
+			}
+			if csv, _ := cmd.Flags().GetBool("csv"); csv {
+				opts.Format = "csv"
+			}
 			return runRepoSearch(cmd.Context(), opts)
 		},
 	}
@@ -141,7 +161,11 @@ unsupported providers or when the query is missing.`,
 	cmd.Flags().StringVar(&opts.Stars, "stars", "", "Star count filter (e.g. >100, 10..50)")
 	cmd.Flags().StringVar(&opts.Sort, "sort", "best-match", "Sort field (stars, forks, updated, best-match)")
 	cmd.Flags().StringVar(&opts.Order, "order", "desc", "Sort order (asc, desc)")
-	cmd.Flags().StringVar(&opts.Format, "format", "table", "Output format (table, json, yaml, csv)")
+	corecli.AddOutputV2Flags(cmd, &output)
+	cmd.Flags().Bool("csv", false, "Export CSV instead of the standard document")
+	for _, flag := range []string{"output", "format", "json", "summary", "full", "pretty", "compact", "llm"} {
+		cmd.MarkFlagsMutuallyExclusive("csv", flag)
+	}
 	cmd.Flags().IntVar(&opts.Limit, "limit", 30, "Maximum results per page")
 	cmd.Flags().IntVar(&opts.Page, "page", 1, "Result page number")
 
@@ -212,6 +236,8 @@ func runRepoSearch(ctx context.Context, opts *SearchOptions) error {
 
 	listOpts := &ListOptions{
 		Format: opts.Format,
+		output: opts.output,
+		writer: opts.writer,
 		Quiet:  false,
 	}
 

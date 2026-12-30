@@ -7,6 +7,8 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // newConfigGenerateCmd creates the generate subcommand for config.
@@ -46,11 +48,12 @@ Examples:
 	cmd.AddCommand(newConfigGenerateDiscoverCmd())
 	cmd.AddCommand(newConfigGenerateGithubCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newConfigGenerateInitCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "init",
 		Short: "Initialize configuration with interactive wizard",
 		Long:  `Create a new synclone configuration file using an interactive wizard.`,
@@ -59,6 +62,8 @@ func newConfigGenerateInitCmd() *cobra.Command {
 			return fmt.Errorf("config generate init: not yet implemented")
 		},
 	}
+	corecli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 // newConfigGenerateTemplateCmd is implemented in config_generate_template.go
@@ -85,9 +90,10 @@ func newConfigGenerateGithubCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVarP(&outputFile, "output", "o", "synclone.yaml", "Output file path")
+	cmd.Flags().StringVar(&outputFile, "output-file", "synclone.yaml", "Output file path")
 	cmd.Flags().StringVar(&token, "token", "", "GitHub personal access token")
 	cmd.Flags().StringVar(&targetDir, "target-dir", ".", "Target directory for organization")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

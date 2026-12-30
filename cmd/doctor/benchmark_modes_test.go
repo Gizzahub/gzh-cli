@@ -34,7 +34,7 @@ func TestBenchmarkModesUnsupportedBeforeSideEffects(t *testing.T) {
 		{"--cpu-profile", "--mem-profile", "--artifacts"},
 		{"--ci", "--format", "json"},
 		{"--ci", "--format", "yaml"},
-		{"--ci", "--format", "table"},
+		{"--ci", "--format", "text"},
 	}
 	for _, args := range cases {
 		t.Run(testBenchmarkModeName(args), func(t *testing.T) {
@@ -54,7 +54,7 @@ func TestBenchmarkModesUnsupportedBeforeSideEffects(t *testing.T) {
 			command.SetErr(io.Discard)
 			command.SilenceUsage, command.SilenceErrors = true, true
 			argv := append([]string{}, args...)
-			argv = append(argv, "--output", "existing.json", "--snapshot-dir", "snapshots")
+			argv = append(argv, "--output-file", "existing.json", "--snapshot-dir", "snapshots")
 			command.SetArgs(argv)
 			require.ErrorContains(t, command.Execute(), "doctor benchmark execution is not supported")
 			for _, file := range []string{"existing.json", "baseline.json"} {

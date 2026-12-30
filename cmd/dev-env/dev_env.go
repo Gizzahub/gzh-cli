@@ -6,6 +6,7 @@ package devenv
 import (
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 )
 
@@ -99,5 +100,6 @@ Examples:
 	cmd.AddCommand(newAzureSubscriptionCmd())
 	cmd.AddCommand(newSSHCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

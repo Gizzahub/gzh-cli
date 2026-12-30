@@ -5,6 +5,8 @@ package devenv
 
 import (
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 func newSSHCmd() *cobra.Command {
@@ -81,5 +83,6 @@ Examples:
 	cmd.AddCommand(enhancedCmd.CreateInstallKeySimpleCommand())
 	cmd.AddCommand(enhancedCmd.CreateListKeysCommand())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

@@ -6,6 +6,7 @@ package repoconfig
 import (
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/cmd/repo-config/apply"
 	"github.com/gizzahub/gzh-cli/cmd/repo-config/audit"
 	"github.com/gizzahub/gzh-cli/cmd/repo-config/dashboard"
@@ -62,6 +63,7 @@ Examples:
 	cmd.AddCommand(dashboard.NewCmd())
 	cmd.AddCommand(risk.NewCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

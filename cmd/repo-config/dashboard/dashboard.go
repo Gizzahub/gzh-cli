@@ -8,6 +8,8 @@ import (
 	"net/http"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // GlobalFlags represents global flags for all repo-config commands.
@@ -27,7 +29,7 @@ func addGlobalFlags(cmd *cobra.Command, flags *GlobalFlags) {
 	cmd.Flags().StringVar(&flags.ConfigFile, "config-file", "", "Configuration file path")
 	cmd.Flags().StringVar(&flags.Token, "token", "", "GitHub token")
 	cmd.Flags().BoolVar(&flags.DryRun, "dry-run", false, "Show what would be done without making changes")
-	cmd.Flags().BoolVar(&flags.Verbose, "verbose", false, "Enable verbose output")
+	cmd.Flags().BoolVar(&flags.Verbose, "details", false, "Enable verbose output")
 	cmd.Flags().IntVar(&flags.Parallel, "parallel", 5, "Number of parallel operations")
 	cmd.Flags().StringVar(&flags.Timeout, "timeout", "30s", "Request timeout")
 }
@@ -60,6 +62,7 @@ Existing flags are retained for compatibility.`,
 	cmd.Flags().BoolVar(&autoRefresh, "auto-refresh", false, "Enable automatic refresh")
 	cmd.Flags().IntVar(&refreshRate, "refresh-rate", 60, "Auto refresh rate in seconds")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

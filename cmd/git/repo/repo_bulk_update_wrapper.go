@@ -5,8 +5,8 @@ package repo
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 
@@ -14,6 +14,7 @@ import (
 	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	gitrepo "github.com/gizzahub/gzh-cli-gitforge/pkg/repository"
 )
 
@@ -23,6 +24,7 @@ import (
 // NOTE: This function replaces the old implementation in repo_bulk_update.go
 func newRepoBulkUpdateCmd() *cobra.Command {
 	var opts bulkUpdateCmdOptions
+	var output corecli.OutputV2Flags
 
 	cmd := &cobra.Command{
 		Use:   "pull-all [directory]",
@@ -50,7 +52,12 @@ func newRepoBulkUpdateCmd() *cobra.Command {
   gz git repo pull-all --dry-run`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return opts.run(cmd.Context(), args)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			opts.verbose, _ = cmd.Flags().GetBool("verbose")
+			return opts.run(cmd.Context(), args, options, cmd.OutOrStdout(), cmd.ErrOrStderr())
 		},
 	}
 
@@ -58,8 +65,7 @@ func newRepoBulkUpdateCmd() *cobra.Command {
 	cmd.Flags().IntVarP(&opts.parallel, "parallel", "p", 5, "병렬 처리 워커 수")
 	cmd.Flags().IntVar(&opts.maxDepth, "max-depth", 5, "최대 스캔 깊이")
 	cmd.Flags().BoolVar(&opts.dryRun, "dry-run", false, "실제 실행하지 않고 시뮬레이션만 수행")
-	cmd.Flags().BoolVar(&opts.jsonOutput, "json", false, "JSON 형식으로 결과 출력")
-	cmd.Flags().BoolVarP(&opts.verbose, "verbose", "v", false, "상세 로그 출력")
+	corecli.AddOutputV2Flags(cmd, &output)
 	cmd.Flags().BoolVar(&opts.noFetch, "no-fetch", false, "원격 저장소에서 변경사항을 가져오지 않음")
 	cmd.Flags().StringVar(&opts.includePattern, "include-pattern", "", "포함할 리포지터리 패턴 (정규식)")
 	cmd.Flags().StringVar(&opts.excludePattern, "exclude-pattern", "", "제외할 리포지터리 패턴 (정규식)")
@@ -72,7 +78,6 @@ type bulkUpdateCmdOptions struct {
 	parallel       int
 	maxDepth       int
 	dryRun         bool
-	jsonOutput     bool
 	verbose        bool
 	noFetch        bool
 	includePattern string
@@ -80,7 +85,7 @@ type bulkUpdateCmdOptions struct {
 }
 
 // run executes the bulk update operation
-func (opts *bulkUpdateCmdOptions) run(ctx context.Context, args []string) error {
+func (opts *bulkUpdateCmdOptions) run(ctx context.Context, args []string, options corecli.OutputOptions, out, diagnostics io.Writer) error {
 	// Determine directory
 	var directory string
 	if len(args) > 0 {
@@ -96,7 +101,7 @@ func (opts *bulkUpdateCmdOptions) run(ctx context.Context, args []string) error 
 	// Create logger
 	var logger gitrepo.Logger
 	if opts.verbose {
-		logger = gitrepo.NewWriterLogger(os.Stdout)
+		logger = gitrepo.NewWriterLogger(diagnostics)
 	} else {
 		logger = gitrepo.NewNoopLogger()
 	}
@@ -117,18 +122,23 @@ func (opts *bulkUpdateCmdOptions) run(ctx context.Context, args []string) error 
 		Logger:         logger,
 		ProgressCallback: func(current, total int, repo string) {
 			if opts.verbose {
-				fmt.Printf("[%d/%d] Processing: %s\n", current, total, repo)
+				fmt.Fprintf(diagnostics, "[%d/%d] Processing: %s\n", current, total, repo)
 			}
 		},
 	}
 
 	// Print scan message
-	fmt.Printf("🔍 Git 리포지터리 스캔 중: %s\n", color.CyanString(directory))
+	fmt.Fprintf(diagnostics, "🔍 Git 리포지터리 스캔 중: %s\n", color.CyanString(directory))
 
 	// Execute bulk update
 	result, err := client.BulkUpdate(ctx, bulkOpts)
 	if err != nil {
 		return fmt.Errorf("bulk update failed: %w", err)
+	}
+
+	// 기계 출력은 빈 결과도 단일 문서로 표현한다.
+	if options.Format != "text" {
+		return renderDocument(result, options, out)
 	}
 
 	// Print results
@@ -147,13 +157,7 @@ func (opts *bulkUpdateCmdOptions) run(ctx context.Context, args []string) error 
 		fmt.Printf("📦 발견된 리포지터리: %s개\n\n", color.GreenString(strconv.Itoa(result.TotalProcessed)))
 	}
 
-	// Render results
-	if opts.jsonOutput {
-		renderJSONResults(result)
-	} else {
-		renderTableResults(result)
-	}
-
+	renderTableResults(result)
 	return nil
 }
 
@@ -193,21 +197,21 @@ func renderTableResults(result *gitrepo.BulkUpdateResult) {
 	fmt.Printf("\n⏱️  Total duration: %s\n", result.Duration)
 }
 
-// renderJSONResults renders results in JSON format
-func renderJSONResults(result *gitrepo.BulkUpdateResult) {
+// renderDocument는 진행 메시지와 분리해 결과를 한 번만 출력한다.
+func renderDocument(result *gitrepo.BulkUpdateResult, options corecli.OutputOptions, out io.Writer) error {
+	repositories := result.Repositories
+	if repositories == nil {
+		repositories = []gitrepo.RepositoryUpdateResult{}
+	}
 	output := map[string]any{
 		"totalScanned":   result.TotalScanned,
 		"totalProcessed": result.TotalProcessed,
 		"duration":       result.Duration.String(),
 		"summary":        result.Summary,
-		"repositories":   result.Repositories,
+		"repositories":   repositories,
 	}
 
-	encoder := json.NewEncoder(os.Stdout)
-	encoder.SetIndent("", "  ")
-	if err := encoder.Encode(output); err != nil {
-		fmt.Fprintf(os.Stderr, "Failed to encode JSON: %v\n", err)
-	}
+	return corecli.NewOutput().SetWriter(out).SetOptions(options).Print(output)
 }
 
 // getStatusIcon returns an icon for the status

@@ -6,6 +6,7 @@ package ide
 import (
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/cmd/ide/fixsync"
 	"github.com/gizzahub/gzh-cli/cmd/ide/list"
 	"github.com/gizzahub/gzh-cli/cmd/ide/monitor"
@@ -70,5 +71,6 @@ Examples:
 	cmd.AddCommand(status.NewCmd())
 	cmd.AddCommand(open.NewCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

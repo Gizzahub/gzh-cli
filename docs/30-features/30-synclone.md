@@ -124,7 +124,7 @@ gz synclone github --org <organization> [flags]
 
 **Key Flags:**
 
-- `--org`, `-o` - Organization name (required)
+- `--org` - Organization name (required)
 - `--target`, `-t` - Target directory (default: current directory)
 - `--strategy` - Clone/update strategy: reset, pull, fetch, rebase, clone, skip
 - `--include-archived` - Include archived repositories
@@ -224,7 +224,7 @@ gz synclone gogs --org <organization> --base-url <url> [flags]
 
 **Key Flags:**
 
-- `--org`, `-o` - Organization name (required)
+- `--org` - Organization name (required)
 - `--base-url` - Gogs instance URL (required)
 - `--target`, `-t` - Target directory
 - `--strategy` - Clone/update strategy
@@ -949,7 +949,7 @@ gz bulk-clone --org myorg
 gz synclone github --org myorg
 
 # Convert old config (if available)
-gz synclone migrate --old-config bulk-clone.yaml --output synclone.yaml
+gz synclone config convert --file bulk-clone.yaml --output-file synclone.yaml
 ```
 
 ### Key Differences from bulk-clone

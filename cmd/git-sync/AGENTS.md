@@ -12,6 +12,14 @@ Cobra command tree를 `gz git-sync`로 조립·등록하는 얇은 진입점입�
   registry 경계에서 전달되지만 현재 command factory 구성에는 사용하지 않습니다.
 - `git` command dependency와 stable lifecycle을 유지합니다.
 
+## 출력 정책
+
+The pinned gitforge v0.15.0 factory exposes a fixed set of commands. Preserve its flag
+bindings and validate every child using the unified root policy. Use `git-sync status`
+for automatic output, `--json` for the complete indented document and `--output text`
+for `--tui`. The configuration writer uses `--output-file` and `--all-fields`.
+When the library supplies native policies, remove this adapter with the dependency update.
+
 ## 변경 규칙
 
 - 기능 로직을 이 패키지에 복제하지 말고 gitforge의 공개 API를 확장합니다.

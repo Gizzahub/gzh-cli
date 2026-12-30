@@ -15,6 +15,8 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 const (
@@ -83,6 +85,7 @@ func (bc *BaseCommand) CreateMainCommand() *cobra.Command {
 	cmd.AddCommand(bc.CreateLoadCommand())
 	cmd.AddCommand(bc.CreateListCommand())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -121,10 +124,11 @@ func (bc *BaseCommand) CreateSaveCommand() *cobra.Command {
 	cmd.Flags().StringVarP(&opts.Description, "description", "d", "", "Description for the saved configuration")
 	cmd.Flags().StringVar(&opts.ConfigPath, "config-path", opts.ConfigPath, fmt.Sprintf("Path to %s config file", bc.serviceName))
 	cmd.Flags().StringVar(&opts.StorePath, "store-path", opts.StorePath, "Path to store saved configurations")
-	cmd.Flags().BoolVarP(&opts.Force, "force", "f", false, "Overwrite existing configuration")
+	cmd.Flags().BoolVar(&opts.Force, "force", false, "Overwrite existing configuration")
 
 	cmd.MarkFlagRequired("name")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -143,10 +147,11 @@ func (bc *BaseCommand) CreateLoadCommand() *cobra.Command {
 	cmd.Flags().StringVarP(&opts.Name, "name", "n", "", "Name of the configuration to load (required)")
 	cmd.Flags().StringVar(&opts.ConfigPath, "config-path", opts.ConfigPath, fmt.Sprintf("Path to %s config file", bc.serviceName))
 	cmd.Flags().StringVar(&opts.StorePath, "store-path", opts.StorePath, "Path to stored configurations")
-	cmd.Flags().BoolVarP(&opts.Force, "force", "f", false, "Overwrite existing config file")
+	cmd.Flags().BoolVar(&opts.Force, "force", false, "Overwrite existing config file")
 
 	cmd.MarkFlagRequired("name")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -165,6 +170,7 @@ func (bc *BaseCommand) CreateListCommand() *cobra.Command {
 	cmd.Flags().StringVar(&opts.StorePath, "store-path", opts.StorePath, "Path to stored configurations")
 	cmd.Flags().BoolVarP(&opts.ListAll, "all", "a", false, "Show detailed information for all configurations")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

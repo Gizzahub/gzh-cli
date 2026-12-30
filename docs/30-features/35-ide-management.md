@@ -61,7 +61,7 @@ gz ide monitor --product IntelliJIdea2023.2
 gz ide monitor --interval 500ms
 
 # Monitor in verbose mode
-gz ide monitor --verbose
+gz ide monitor --details
 
 # Background monitoring
 gz ide monitor --daemon &
@@ -251,7 +251,7 @@ gz ide scan --force
 gz ide add-path "/custom/jetbrains/path"
 
 # Check detection logs
-gz ide scan --verbose
+gz ide scan --details
 ```
 
 #### Settings Corruption

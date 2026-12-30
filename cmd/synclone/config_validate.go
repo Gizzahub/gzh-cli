@@ -9,6 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // newConfigValidateCmd creates the validate subcommand for config.
@@ -16,7 +18,8 @@ func newConfigValidateCmd() *cobra.Command {
 	var (
 		configFile string
 		strict     bool
-		format     string
+		output     corecli.OutputV2Flags
+		quiet      bool
 	)
 
 	cmd := &cobra.Command{
@@ -59,27 +62,28 @@ This command checks:
 			// 시험도 아무것도 못 봤다.
 			out := cmd.OutOrStdout()
 
-			switch format {
-			case "json":
-				// %q로 감싼다. 예전에는 문자열을 이어 붙여서 경로에 따옴표나
-				// 역슬래시가 있으면 JSON이 깨졌다.
-				fmt.Fprintf(out, "{\"valid\": true, \"file\": %q}\n", configFile)
-			case "quiet":
-				// 아무것도 내지 않는다. 종료 코드로만 답한다. 예전에는 위에서
-				// 한 줄을 무조건 찍어서 quiet가 quiet가 아니었고, json도 JSON
-				// 앞에 사람이 읽는 줄이 하나 붙어 나갔다.
-			default:
-				fmt.Fprintf(out, "✓ YAML syntax is valid for file '%s'\n", configFile)
-				fmt.Fprintf(out, "✓ Configuration file '%s' is valid\n", configFile)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
 			}
-
-			return nil
+			if quiet {
+				return nil
+			}
+			if options.Format != "text" {
+				return corecli.NewOutput().SetWriter(out).SetOptions(options).Print(map[string]any{"valid": true, "file": configFile})
+			}
+			_, err = fmt.Fprintf(out, "✓ YAML syntax is valid for file '%s'\n✓ Configuration file '%s' is valid\n", configFile, configFile)
+			return err
 		},
 	}
 
-	cmd.Flags().StringVarP(&configFile, "file", "f", "", "Path to configuration file")
+	cmd.Flags().StringVar(&configFile, "file", "", "Path to configuration file")
 	cmd.Flags().BoolVar(&strict, "strict", false, "Enable strict validation mode")
-	cmd.Flags().StringVar(&format, "format", "text", "Output format: text, json, quiet")
+	corecli.AddOutputV2Flags(cmd, &output)
+	cmd.Flags().BoolVar(&quiet, "exit-only", false, "Return only the validation exit status")
+	for _, name := range []string{"json", "llm", "summary", "full", "pretty", "compact", "format", "output"} {
+		cmd.MarkFlagsMutuallyExclusive("exit-only", name)
+	}
 
 	return cmd
 }

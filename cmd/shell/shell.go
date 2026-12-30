@@ -19,6 +19,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/gzhclient"
 )
 
@@ -61,8 +62,9 @@ var (
 )
 
 func init() {
+	corecli.DeclareTextOutput(ShellCmd)
 	ShellCmd.Flags().DurationVar(&timeout, "timeout", 0, "Auto-exit timeout (0 = no timeout)")
-	ShellCmd.Flags().BoolVar(&quietMode, "quiet", false, "Quiet mode - minimal output")
+	ShellCmd.Flags().BoolVar(&quietMode, "no-banner", false, "Suppress the shell banner")
 	ShellCmd.Flags().BoolVar(&noHistory, "no-history", false, "Disable command history")
 }
 

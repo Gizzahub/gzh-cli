@@ -18,6 +18,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	"github.com/gizzahub/gzh-cli/internal/logger"
 )
@@ -409,5 +410,6 @@ Examples:
 
 	cmd.Flags().BoolVar(&force, "force", false, "Force update even if already using latest version")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }

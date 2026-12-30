@@ -9,6 +9,8 @@ import (
 
 	"github.com/google/go-github/v66/github"
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // GlobalFlags represents global flags for all repo-config commands.
@@ -33,6 +35,7 @@ type WebhookFlags struct {
 	ContentType  string
 	ID           int64
 	OutputFormat string
+	output       corecli.OutputV2Flags
 }
 
 type webhookDisplayConfig struct {
@@ -69,7 +72,7 @@ func addGlobalFlags(cmd *cobra.Command, flags *GlobalFlags) {
 	cmd.Flags().StringVar(&flags.ConfigFile, "config-file", "", "Configuration file path")
 	cmd.Flags().StringVar(&flags.Token, "token", "", "GitHub token")
 	cmd.Flags().BoolVar(&flags.DryRun, "dry-run", false, "Show what would be done without making changes")
-	cmd.Flags().BoolVar(&flags.Verbose, "verbose", false, "Enable verbose output")
+	cmd.Flags().BoolVar(&flags.Verbose, "details", false, "Show detailed information")
 	cmd.Flags().IntVar(&flags.Parallel, "parallel", 5, "Number of parallel operations")
 	cmd.Flags().StringVar(&flags.Timeout, "timeout", "30s", "Request timeout")
 }
@@ -108,6 +111,7 @@ Examples:
 	cmd.AddCommand(newWebhookGetCmd())
 	cmd.AddCommand(newWebhookBulkCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -115,7 +119,6 @@ Examples:
 func addWebhookFlags(cmd *cobra.Command, flags *WebhookFlags) {
 	addGlobalFlags(cmd, &flags.GlobalFlags)
 	cmd.Flags().StringVar(&flags.Repository, "repo", "", "Repository name")
-	cmd.Flags().StringVar(&flags.OutputFormat, "output", "table", "Output format (table, json, yaml)")
 }
 
 // newWebhookListCmd creates the webhook list command.
@@ -130,13 +133,13 @@ Examples:
   gz repo-config webhook list --org myorg --repo myrepo
   gz repo-config webhook list --org myorg --repo myrepo --output json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runWebhookList(cmd.Context(), flags)
+			return runWebhookList(cmd.Context(), flags, cmd.OutOrStdout())
 		},
 	}
 
 	addGlobalFlags(cmd, &flags.GlobalFlags)
 	cmd.Flags().StringVar(&flags.Repository, "repo", "", "Repository name (required)")
-	cmd.Flags().StringVar(&flags.OutputFormat, "output", "table", "Output format (table, json, yaml)")
+	corecli.AddOutputV2Flags(cmd, &flags.output)
 
 	if err := cmd.MarkFlagRequired("repo"); err != nil {
 		fmt.Printf("Warning: failed to mark repo flag as required: %v\n", err)
@@ -182,6 +185,7 @@ Examples:
 		fmt.Printf("Warning: failed to mark url flag as required: %v\n", err)
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -220,6 +224,7 @@ Examples:
 		fmt.Printf("Warning: failed to mark id flag as required: %v\n", err)
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -252,6 +257,7 @@ Examples:
 		fmt.Printf("Warning: failed to mark id flag as required: %v\n", err)
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -267,14 +273,14 @@ Examples:
   gz repo-config webhook get --repo myrepo --id 12345
   gz repo-config webhook get --repo myrepo --id 12345 --output json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runWebhookGet(cmd.Context(), flags)
+			return runWebhookGet(cmd.Context(), flags, cmd.OutOrStdout())
 		},
 	}
 
 	addGlobalFlags(cmd, &flags.GlobalFlags)
 	cmd.Flags().StringVar(&flags.Repository, "repo", "", "Repository name (required)")
 	cmd.Flags().Int64Var(&flags.ID, "id", 0, "Webhook ID (required)")
-	cmd.Flags().StringVar(&flags.OutputFormat, "output", "table", "Output format (table, json, yaml)")
+	corecli.AddOutputV2Flags(cmd, &flags.output)
 
 	if err := cmd.MarkFlagRequired("repo"); err != nil {
 		fmt.Printf("Warning: failed to mark repo flag as required: %v\n", err)

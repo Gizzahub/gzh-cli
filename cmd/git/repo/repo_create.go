@@ -5,16 +5,16 @@ package repo
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
-	"gopkg.in/yaml.v3"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/git/provider"
 	"github.com/gizzahub/gzh-cli/pkg/gitea"
 	"github.com/gizzahub/gzh-cli/pkg/github"
@@ -53,6 +53,8 @@ type CreateOptions struct {
 
 	// Output options
 	Format string
+	output corecli.OutputOptions
+	writer io.Writer
 	Quiet  bool
 }
 
@@ -68,6 +70,7 @@ func newRepoCreateCmd() *cobra.Command {
 		Format:           "table",
 	}
 
+	var output corecli.OutputV2Flags
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new repository",
@@ -94,6 +97,15 @@ This command provides comprehensive repository creation capabilities including:
     --description "Web application" --homepage "https://example.com" \
     --topics "javascript,react,webapp"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			opts.output, opts.writer = options, cmd.OutOrStdout()
+			opts.Format = options.Format
+			if opts.Format == "text" {
+				opts.Format = "table"
+			}
 			return runRepoCreate(cmd.Context(), opts)
 		},
 	}
@@ -127,8 +139,8 @@ This command provides comprehensive repository creation capabilities including:
 	cmd.Flags().BoolVar(&opts.AllowRebaseMerge, "allow-rebase-merge", true, "Allow rebase merging")
 
 	// Output options
-	cmd.Flags().StringVar(&opts.Format, "format", "table", "Output format (table, json, yaml)")
-	cmd.Flags().BoolVar(&opts.Quiet, "quiet", false, "Suppress output")
+	corecli.AddOutputV2Flags(cmd, &output)
+	cmd.Flags().BoolVar(&opts.Quiet, "no-confirmation-message", false, "Suppress human-readable confirmation")
 
 	// Mark required flags
 	cmd.MarkFlagRequired("provider")
@@ -161,11 +173,19 @@ func runRepoCreate(ctx context.Context, opts *CreateOptions) error {
 	}
 
 	// Output result
-	if !opts.Quiet {
-		return outputRepository(repo, opts.Format)
+	if opts.Format == "table" {
+		if opts.Quiet {
+			return nil
+		}
+		return outputRepositoryTable(repo)
 	}
-
-	return nil
+	options := opts.output
+	options.Format = opts.Format
+	out := corecli.NewOutput().SetOptions(options)
+	if opts.writer != nil {
+		out.SetWriter(opts.writer)
+	}
+	return out.Print(repo)
 }
 
 // Validate validates the create options.
@@ -395,20 +415,6 @@ func getTokenFromEnv(envVar string) string {
 }
 
 // outputRepository outputs repository information in the specified format.
-func outputRepository(repo *provider.Repository, format string) error {
-	switch format {
-	case "table":
-		return outputRepositoryTable(repo)
-	case "json":
-		return outputRepositoryJSON(repo)
-	case "yaml":
-		return outputRepositoryYAML(repo)
-	default:
-		return fmt.Errorf("unsupported output format: %s", format)
-	}
-}
-
-// outputRepositoryTable outputs repository in table format.
 func outputRepositoryTable(repo *provider.Repository) error {
 	fmt.Printf("\n✅ Repository created successfully!\n\n")
 	fmt.Printf("Name:         %s\n", repo.FullName)
@@ -427,24 +433,3 @@ func outputRepositoryTable(repo *provider.Repository) error {
 }
 
 // outputRepositoryJSON outputs repository in JSON format.
-func outputRepositoryJSON(repo *provider.Repository) error {
-	encoder := json.NewEncoder(os.Stdout)
-	encoder.SetIndent("", "  ")
-
-	if err := encoder.Encode(repo); err != nil {
-		return fmt.Errorf("failed to encode repository as JSON: %w", err)
-	}
-
-	return nil
-}
-
-// outputRepositoryYAML outputs repository in YAML format.
-func outputRepositoryYAML(repo *provider.Repository) error {
-	yamlData, err := yaml.Marshal(repo)
-	if err != nil {
-		return fmt.Errorf("failed to marshal repository as YAML: %w", err)
-	}
-
-	fmt.Print(string(yamlData))
-	return nil
-}

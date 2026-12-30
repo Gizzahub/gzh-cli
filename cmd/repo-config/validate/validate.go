@@ -4,15 +4,14 @@
 package validate
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
-	"gopkg.in/yaml.v3"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/config"
 )
 
@@ -33,7 +32,7 @@ func addGlobalFlags(cmd *cobra.Command, flags *GlobalFlags) {
 	cmd.Flags().StringVar(&flags.ConfigFile, "config-file", "", "Configuration file path")
 	cmd.Flags().StringVar(&flags.Token, "token", "", "GitHub token")
 	cmd.Flags().BoolVar(&flags.DryRun, "dry-run", false, "Show what would be done without making changes")
-	cmd.Flags().BoolVar(&flags.Verbose, "verbose", false, "Enable verbose output")
+	cmd.Flags().BoolVar(&flags.Verbose, "details", false, "Enable verbose output")
 	cmd.Flags().IntVar(&flags.Parallel, "parallel", 5, "Number of parallel operations")
 	cmd.Flags().StringVar(&flags.Timeout, "timeout", "30s", "Request timeout")
 }
@@ -43,7 +42,7 @@ func NewCmd() *cobra.Command {
 	var (
 		flags  GlobalFlags
 		strict bool
-		format string
+		output corecli.OutputV2Flags
 	)
 
 	cmd := &cobra.Command{
@@ -61,7 +60,11 @@ Examples:
   gz repo-config validate --config-file custom.yaml
   gz repo-config validate --format json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runValidateCommandTo(cmd.OutOrStdout(), flags, strict, format)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return validateDocument(cmd.OutOrStdout(), flags, strict, options)
 		},
 	}
 
@@ -70,7 +73,7 @@ Examples:
 
 	// Add validate-specific flags
 	cmd.Flags().BoolVar(&strict, "strict", false, "Request unsupported strict validation mode")
-	cmd.Flags().StringVar(&format, "format", "table", "Output format (table, json, yaml)")
+	corecli.AddOutputV2Flags(cmd, &output)
 
 	return cmd
 }
@@ -81,6 +84,14 @@ func runValidateCommand(flags GlobalFlags, strict bool, format string) error {
 }
 
 func runValidateCommandTo(out io.Writer, flags GlobalFlags, strict bool, format string) error {
+	return validateDocument(out, flags, strict, corecli.OutputOptions{Format: format})
+}
+
+func validateDocument(out io.Writer, flags GlobalFlags, strict bool, options corecli.OutputOptions) error {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	if strict {
 		return fmt.Errorf("strict repository configuration validation is unsupported")
 	}
@@ -101,10 +112,8 @@ func runValidateCommandTo(out io.Writer, flags GlobalFlags, strict bool, format 
 	switch format {
 	case "table":
 		renderErr = displayValidationTable(out, results)
-	case "json":
-		renderErr = displayValidationJSON(out, results)
-	case "yaml":
-		renderErr = displayValidationYAML(out, results)
+	case "json", "yaml":
+		renderErr = corecli.NewOutput().SetWriter(out).SetOptions(options).Print(results)
 	}
 	if renderErr != nil {
 		return fmt.Errorf("failed to render validation results: %w", renderErr)
@@ -168,19 +177,6 @@ func displayValidationTable(out io.Writer, results ValidationSummary) error {
 	}
 	fmt.Fprintf(&text, "Summary: %d errors, %d warnings\n", results.Errors, results.Warnings)
 	_, err := io.WriteString(out, text.String())
-	return err
-}
-
-func displayValidationJSON(out io.Writer, results ValidationSummary) error {
-	return json.NewEncoder(out).Encode(results)
-}
-
-func displayValidationYAML(out io.Writer, results ValidationSummary) error {
-	data, err := yaml.Marshal(results)
-	if err != nil {
-		return err
-	}
-	_, err = out.Write(data)
 	return err
 }
 

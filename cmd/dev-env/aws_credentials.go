@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 type awsCredentialsOptions struct {
@@ -78,6 +80,7 @@ Examples:
 	cmd.AddCommand(newAwsCredentialsLoadCmd())
 	cmd.AddCommand(newAwsCredentialsListCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -111,10 +114,11 @@ Examples:
 	cmd.Flags().StringVarP(&o.description, "description", "d", "", "Description for the credentials")
 	cmd.Flags().StringVar(&o.configPath, "config-path", o.configPath, "Path to AWS credentials file to save")
 	cmd.Flags().StringVar(&o.storePath, "store-path", o.storePath, "Directory to store saved credentials")
-	cmd.Flags().BoolVarP(&o.force, "force", "f", false, "Overwrite existing saved credentials")
+	cmd.Flags().BoolVar(&o.force, "force", false, "Overwrite existing saved credentials")
 
 	_ = cmd.MarkFlagRequired("name")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -141,10 +145,11 @@ Examples:
 	cmd.Flags().StringVarP(&o.name, "name", "n", "", "Name of the saved credentials to load (required)")
 	cmd.Flags().StringVar(&o.configPath, "config-path", o.configPath, "Path where to load the AWS credentials")
 	cmd.Flags().StringVar(&o.storePath, "store-path", o.storePath, "Directory where saved credentials are stored")
-	cmd.Flags().BoolVarP(&o.force, "force", "f", false, "Skip backup of current credentials")
+	cmd.Flags().BoolVar(&o.force, "force", false, "Skip backup of current credentials")
 
 	_ = cmd.MarkFlagRequired("name")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -167,6 +172,7 @@ Examples:
 
 	cmd.Flags().StringVar(&o.storePath, "store-path", o.storePath, "Directory where saved credentials are stored")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

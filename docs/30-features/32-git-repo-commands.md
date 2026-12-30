@@ -218,7 +218,8 @@ gz git repo list [flags]
 
 **출력 옵션:**
 
-- `--format`: 출력 형식 (table, json, yaml, csv)
+- `--output`: 출력 형식 (text, json, yaml)
+- `--csv`: CSV 내보내기
 - `--sort`: 정렬 기준 (name, created, updated, stars)
 - `--order`: 정렬 순서 (asc, desc)
 - `--limit`: 결과 수 제한
@@ -236,7 +237,7 @@ gz git repo list --provider github --org myorg --language go --format json
 gz git repo list --provider github --org myorg --sort stars --order desc --limit 10
 
 # CSV 형식으로 내보내기
-gz git repo list --provider github --org myorg --format csv > repos.csv
+gz git repo list --provider github --org myorg --csv > repos.csv
 ```
 
 ### 5. `create` - 리포지터리 생성
@@ -412,7 +413,7 @@ gz git repo list --provider github --org old-org --format json > source-repos.js
 gz git repo sync --from github:old-org --to gitlab:new-org --create-missing
 
 # 3. 동기화 결과 확인
-gz git repo list --provider gitlab --org new-org --format table
+gz git repo list --provider gitlab --org new-org --output text
 ```
 
 ## 고급 기능
@@ -518,7 +519,7 @@ done
 gz git repo pull-all --verbose 2>&1 | tee update.log
 
 # JSON 출력으로 분석 데이터 수집
-gz git repo pull-all --json | jq -r '.[] | "\(.path): \(.status)"'
+gz git repo pull-all --json | jq -r '.repositories[] | "\(.Path): \(.Status)"'
 
 # 성능 메트릭 수집
 time gz git repo pull-all --json > results.json
@@ -575,7 +576,7 @@ find . -name ".git" -type d -exec git -C {} lfs prune \;
 
 ```bash
 # 충돌이 있는 리포지터리 식별
-gz git repo pull-all --json | jq -r '.[] | select(.status == "conflicts") | .path'
+gz git repo pull-all --json | jq -r '.repositories[] | select(.Status == "conflicts") | .Path'
 
 # 수동 해결 후 재시도
 cd conflicted-repo

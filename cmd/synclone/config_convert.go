@@ -9,6 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // newConfigConvertCmd creates the convert subcommand for config.
@@ -82,14 +84,15 @@ Supported conversions:
 		},
 	}
 
-	cmd.Flags().StringVarP(&inputFile, "file", "f", "", "Input configuration file")
-	cmd.Flags().StringVarP(&outputFile, "output", "o", "", "Output file (defaults to input file)")
+	cmd.Flags().StringVar(&inputFile, "file", "", "Input configuration file")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file (defaults to input file)")
 	cmd.Flags().StringVar(&fromFormat, "from", "v1", "Source format: v1, json, yaml")
 	cmd.Flags().StringVar(&toFormat, "to", "v2", "Target format: v2, json, yaml")
 	cmd.Flags().BoolVar(&backup, "backup", true, "Create backup of original file")
 
 	cmd.MarkFlagRequired("file")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

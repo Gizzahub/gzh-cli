@@ -6,11 +6,13 @@ package devenv
 import (
 	"context"
 	"fmt"
+	"io"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/aws"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/azure"
 	"github.com/gizzahub/gzh-cli-dev-env/pkg/docker"
@@ -24,7 +26,7 @@ import (
 func newStatusCmd() *cobra.Command {
 	var (
 		services    []string
-		format      string
+		output      corecli.OutputV2Flags
 		checkHealth bool
 		watch       bool
 		timeout     time.Duration
@@ -61,19 +63,26 @@ Examples:
   gz dev-env status --format json
 
   # Watch status in real-time (updates every 30 seconds)
-  gz dev-env status --watch
+  gz dev-env status --watch --output text
 
   # Show status without colors (for scripting)
   gz dev-env status --no-color`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runStatusCmd(cmd.Context(), services, format, checkHealth, watch, timeout, !noColor)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			if watch && options.Format != "text" {
+				return fmt.Errorf("--watch requires --output text")
+			}
+			return runStatusCmd(cmd.Context(), cmd.OutOrStdout(), services, options, checkHealth, watch, timeout, !noColor)
 		},
 	}
 
 	cmd.Flags().StringSliceVarP(&services, "service", "s", nil, "Services to check (aws,gcp,azure,docker,kubernetes,ssh)")
-	cmd.Flags().StringVarP(&format, "format", "f", "table", "Output format (table,json,yaml)")
+	corecli.AddOutputV2Flags(cmd, &output)
 	cmd.Flags().BoolVar(&checkHealth, "check-health", false, "Perform detailed health checks")
-	cmd.Flags().BoolVar(&watch, "watch", false, "Watch mode - continuously update status")
+	cmd.Flags().BoolVar(&watch, "watch", false, "Watch mode - continuously update status (requires --output text)")
 	cmd.Flags().DurationVar(&timeout, "timeout", 30*time.Second, "Timeout for status checks")
 	cmd.Flags().BoolVar(&noColor, "no-color", false, "Disable colored output")
 
@@ -85,7 +94,7 @@ Examples:
 // ctx는 실행 맥락이다. 예전에는 여기서 context.Background()를 만들었는데,
 // --watch는 무한 고리를 돌면서 "Press Ctrl+C to exit watch mode"라고
 // 찍어 놓고 정작 ctx.Done()은 절대 닫히지 않았다. 안내가 사실이 아니었다.
-func runStatusCmd(ctx context.Context, services []string, format string, checkHealth, watch bool, timeout time.Duration, useColor bool) error {
+func runStatusCmd(ctx context.Context, writer io.Writer, services []string, options corecli.OutputOptions, checkHealth, watch bool, timeout time.Duration, useColor bool) error {
 	// Create service checkers
 	checkers := createServiceCheckers(services)
 	if len(checkers) == 0 {
@@ -96,16 +105,23 @@ func runStatusCmd(ctx context.Context, services []string, format string, checkHe
 	collector := status.NewStatusCollector(checkers, timeout)
 
 	// Create formatter
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
 	formatter, err := createFormatter(format, useColor)
 	if err != nil {
 		return fmt.Errorf("invalid format: %w", err)
 	}
 
+	if options.Compact {
+		formatter = status.NewStatusJSONFormatter(false)
+	}
 	if watch {
 		return runWatchMode(ctx, collector, formatter, checkHealth, timeout)
 	}
 
-	return runSingleCheck(ctx, collector, formatter, checkHealth)
+	return runSingleCheck(ctx, writer, collector, formatter, checkHealth)
 }
 
 // createServiceCheckers creates the appropriate service checkers.
@@ -159,7 +175,7 @@ func createFormatter(format string, useColor bool) (status.StatusFormatter, erro
 }
 
 // runSingleCheck performs a single status check.
-func runSingleCheck(ctx context.Context, collector *status.StatusCollector, formatter status.StatusFormatter, checkHealth bool) error {
+func runSingleCheck(ctx context.Context, writer io.Writer, collector *status.StatusCollector, formatter status.StatusFormatter, checkHealth bool) error {
 	options := status.StatusOptions{
 		CheckHealth: checkHealth,
 		Parallel:    true,
@@ -175,8 +191,8 @@ func runSingleCheck(ctx context.Context, collector *status.StatusCollector, form
 		return fmt.Errorf("failed to format output: %w", err)
 	}
 
-	fmt.Print(output)
-	return nil
+	_, err = fmt.Fprint(writer, output)
+	return err
 }
 
 // runWatchMode runs the status command in watch mode.

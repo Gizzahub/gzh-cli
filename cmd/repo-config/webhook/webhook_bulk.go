@@ -7,6 +7,8 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // newWebhookBulkCmd creates the webhook bulk operations command.
@@ -41,6 +43,7 @@ Use the individual webhook create, update, delete, list, and get commands instea
 
 	_ = cmd.MarkFlagRequired("operation") // Ignore error
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

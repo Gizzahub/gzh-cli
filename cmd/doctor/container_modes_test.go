@@ -43,7 +43,7 @@ func TestContainerUnsupportedModes(t *testing.T) {
 					command.SetOut(io.Discard)
 					command.SetErr(io.Discard)
 					command.SilenceErrors, command.SilenceUsage = true, true
-					args := []string{"--output", output}
+					args := []string{"--output-file", output}
 					if opts.watchMode {
 						args = append(args, "--watch")
 					}
@@ -96,7 +96,7 @@ func TestContainerOneShotWithInactiveModeSettings(t *testing.T) {
 	require.Equal(t, "false", command.Flags().Lookup("watch").DefValue)
 	require.Equal(t, "false", command.Flags().Lookup("server").DefValue)
 	require.Equal(t, "false", command.Flags().Lookup("generate-report").DefValue)
-	command.SetArgs([]string{"--watch-interval", "37s", "--server-port", "12345", "--output", output})
+	command.SetArgs([]string{"--watch-interval", "37s", "--server-port", "12345", "--output-file", output})
 	require.NoError(t, command.Execute())
 	require.Equal(t, 1, available)
 	require.Equal(t, 1, collected)

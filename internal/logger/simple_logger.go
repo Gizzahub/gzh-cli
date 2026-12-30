@@ -6,7 +6,9 @@ package logger
 
 import (
 	"fmt"
+	"io"
 	"maps"
+	"os"
 	"runtime"
 	"strings"
 	"time"
@@ -40,6 +42,7 @@ type CommonLogger interface {
 
 // SimpleLogger provides straightforward terminal output for better readability.
 type SimpleLogger struct {
+	writer    io.Writer
 	component string
 	context   map[string]any
 	sessionID string
@@ -51,6 +54,11 @@ var _ CommonLogger = (*SimpleLogger)(nil)
 
 // NewSimpleLogger creates a new simple terminal logger.
 func NewSimpleLogger(component string) *SimpleLogger {
+	return NewSimpleLoggerWithWriter(component, os.Stdout)
+}
+
+// NewSimpleLoggerWithWriter는 진단과 결과의 출력 스트림을 분리한다.
+func NewSimpleLoggerWithWriter(component string, writer io.Writer) *SimpleLogger {
 	globalConfig, err := config.LoadGlobalConfig()
 	if err != nil {
 		// Use default config if loading fails
@@ -59,6 +67,7 @@ func NewSimpleLogger(component string) *SimpleLogger {
 	cliConfig := &globalConfig.Logging.CLILogging
 
 	return &SimpleLogger{
+		writer:    writer,
 		component: component,
 		context:   make(map[string]any),
 		sessionID: generateSimpleSessionID(component),
@@ -186,7 +195,7 @@ func (l *SimpleLogger) print(level, msg string, args ...any) {
 
 	// Format: TIME LEVEL[CONTEXT] MESSAGE
 	output := fmt.Sprintf("%s %s%s %s", timestamp, level, contextStr, msg)
-	fmt.Println(output)
+	_, _ = fmt.Fprintln(l.writer, output)
 }
 
 // shortenComponent shortens component names for better readability.
@@ -225,7 +234,7 @@ func (l *SimpleLogger) isImportantArg(key string) bool {
 func (l *SimpleLogger) shouldLog(level string) bool {
 	// Global flags override all config settings
 	if globalQuiet {
-		return level == SimpleLevelError
+		return level == SimpleLevelError || level == SimpleLevelWarn
 	}
 
 	if globalDebug {

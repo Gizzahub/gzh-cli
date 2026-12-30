@@ -88,7 +88,7 @@ func TestConfigConvert(t *testing.T) {
 	cmd := newConfigConvertCmd()
 	cmd.SetArgs([]string{
 		"--file", v1File,
-		"--output", v2File,
+		"--output-file", v2File,
 		"--from", "v1",
 		"--to", "v2",
 		"--backup=false",

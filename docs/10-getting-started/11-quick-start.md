@@ -143,20 +143,21 @@ gz ide fix-sync
 
 ## 🔧 Output Formats
 
-gzh-cli supports multiple output formats for integration:
+Check the [CLI output contract](../50-api-reference/50-command-reference.md#cli-output-v2)
+or run the command with `--help`. Leave the format unspecified for agent queries.
 
 ```bash
-# JSON output for scripting
-gz synclone github --org myorg --output json
+# Full JSON for a script
+gz version --json
 
-# YAML output
-gz git repo list --output yaml
+# YAML for repository metadata
+gz git repo list --provider github --org myorg --output yaml
 
-# CSV for data analysis
-gz quality run --output csv
+# CSV for analysis
+gz git repo list --provider github --org myorg --csv
 
-# Table format (default)
-gz pm update --output table
+# Human-readable status in an agent session
+gz ide status --output text
 ```
 
 ## 📊 Common Workflows
@@ -189,11 +190,11 @@ gz ide monitor
 ### CI/CD Integration
 
 ```bash
-# Quality check with SARIF output for security scanning
-gz quality run --output sarif --output-file quality.sarif
+# Generate a quality report
+gz quality run --report json --output-file quality.json
 
-# Repository compliance check
-gz git config audit --org myorg --output json
+# Validate a local configuration
+gz repo-config validate --config-file repo-config.yaml --json
 ```
 
 ## 🎯 Learning Paths

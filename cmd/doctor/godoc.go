@@ -47,7 +47,7 @@ Examples:
   gz doctor godoc --all-packages --format json
   gz doctor godoc --threshold 80 --recommendations`).
 		WithExample("gz doctor godoc --package ./internal/logger --coverage").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			return runGodocAnalysis(ctx, flags, godocOptions{
 				packagePath:     packagePath,
@@ -86,7 +86,7 @@ type godocOptions struct {
 }
 
 func runGodocAnalysis(ctx context.Context, flags *cli.CommonFlags, opts godocOptions) error {
-	logger := logger.NewSimpleLogger("doctor-godoc")
+	logger := logger.NewSimpleLoggerWithWriter("doctor-godoc", os.Stderr)
 
 	// Determine working directory
 	workingDir, err := os.Getwd()
@@ -146,7 +146,6 @@ func runGodocAnalysis(ctx context.Context, flags *cli.CommonFlags, opts godocOpt
 	})
 
 	// Generate output based on format
-	formatter := cli.NewOutputFormatter(flags.Format)
 
 	switch flags.Format {
 	case "json", "yaml":
@@ -157,7 +156,7 @@ func runGodocAnalysis(ctx context.Context, flags *cli.CommonFlags, opts godocOpt
 			"failed_packages":  failedPackages,
 			"analysis_options": opts,
 		}
-		return formatter.FormatOutput(output)
+		return flags.PrintDocument(output)
 
 	default:
 		// For table format, create custom output

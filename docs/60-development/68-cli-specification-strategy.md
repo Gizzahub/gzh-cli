@@ -79,7 +79,7 @@ Standard success cases with valid inputs:
 
 ```bash
 # Example: Successful organization clone
-gz synclone github -o myorg
+gz synclone github --org myorg
 # Expected: "📋 Found X repositories in organization myorg"
 # Exit Code: 0
 # Side Effect: ./myorg/ directory created with repositories
@@ -91,7 +91,7 @@ Common failure cases and their handling:
 
 ```bash
 # Example: API rate limit exceeded
-gz synclone github -o large-org
+gz synclone github --org large-org
 # Expected: "🚫 GitHub API Rate Limit Exceeded!"
 # Expected: NO Usage block displayed
 # Exit Code: 1
@@ -104,7 +104,7 @@ Boundary conditions and unusual inputs:
 
 ```bash
 # Example: Empty organization
-gz synclone github -o empty-org
+gz synclone github --org empty-org
 # Expected: "📋 Found 0 repositories in organization empty-org"
 # Exit Code: 0
 # Side Effect: Empty target directory created
@@ -116,7 +116,7 @@ Multi-step workflows and complex operations:
 
 ```bash
 # Example: Resume interrupted clone
-gz synclone github -o myorg --resume
+gz synclone github --org myorg --resume
 # Expected: "📄 Found existing gzh.yaml, loading repository list..."
 # Expected: "✅ Found X valid existing clones"
 # Exit Code: 0
@@ -177,7 +177,7 @@ side_effects:
 ```bash
 #!/bin/bash
 # Test successful clone
-result=$(gz synclone github -o test-org)
+result=$(gz synclone github --org test-org)
 exit_code=$?
 
 assert_contains "$result" "📋 Found"
@@ -239,14 +239,14 @@ Validate CLI contracts using structured tests:
 # contract-tests.yml
 tests:
   - name: "synclone-github-success"
-    command: "gz synclone github -o ScriptonBasestar"
+    command: "gz synclone github --org ScriptonBasestar"
     expect:
       stdout_contains: ["📋 Found", "repositories"]
       exit_code: 0
       creates_directory: "./ScriptonBasestar"
 
   - name: "synclone-github-rate-limit"
-    command: "gz synclone github -o microsoft"
+    command: "gz synclone github --org microsoft"
     environment:
       GITHUB_TOKEN: ""
     expect:

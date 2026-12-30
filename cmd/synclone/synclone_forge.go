@@ -17,6 +17,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli-gitforge/pkg/gitea"
 	"github.com/gizzahub/gzh-cli-gitforge/pkg/github"
 	"github.com/gizzahub/gzh-cli-gitforge/pkg/gitlab"
@@ -131,6 +132,7 @@ Examples:
 	_ = cmd.MarkFlagRequired("org")
 	_ = cmd.MarkFlagRequired("target")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

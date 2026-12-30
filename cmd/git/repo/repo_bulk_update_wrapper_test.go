@@ -38,7 +38,7 @@ func TestBulkUpdateCmdFlags(t *testing.T) {
 	assert.NotNil(t, cmd.Flags().Lookup("include-pattern"), "Command should have --include-pattern flag")
 	assert.NotNil(t, cmd.Flags().Lookup("json"), "Command should have --json flag")
 	assert.NotNil(t, cmd.Flags().Lookup("dry-run"), "Command should have --dry-run flag")
-	assert.NotNil(t, cmd.Flags().Lookup("verbose"), "Command should have --verbose flag")
+	assert.Nil(t, cmd.Flags().Lookup("verbose"), "Diagnostics belong to the gz root")
 	assert.NotNil(t, cmd.Flags().Lookup("no-fetch"), "Command should have --no-fetch flag")
 }
 

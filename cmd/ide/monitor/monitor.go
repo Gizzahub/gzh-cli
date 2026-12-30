@@ -15,6 +15,7 @@ import (
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/env"
 )
 
@@ -68,7 +69,7 @@ Examples:
   gz ide monitor
 
   # Monitor specific product with verbose output
-  gz ide monitor --product PyCharm2024.3 --verbose
+  gz ide monitor --product PyCharm2024.3 --details
 
   # Run as daemon with logging
   gz ide monitor --daemon --log /var/log/ide-monitor.log
@@ -89,11 +90,12 @@ Examples:
 	cmd.Flags().StringVar(&o.watchDir, "watch-dir", "", "Specific directory to monitor (auto-detect if not specified)")
 	cmd.Flags().StringVar(&o.product, "product", "", "Specific JetBrains product to monitor")
 	cmd.Flags().BoolVar(&o.recursive, "recursive", true, "Monitor subdirectories recursively")
-	cmd.Flags().BoolVar(&o.verbose, "verbose", false, "Enable verbose logging")
+	cmd.Flags().BoolVar(&o.verbose, "details", false, "Enable verbose logging")
 	cmd.Flags().BoolVar(&o.daemon, "daemon", false, "Run as background daemon")
 	cmd.Flags().StringVar(&o.logPath, "log", o.logPath, "Log file path (used when running as daemon)")
 	cmd.Flags().StringSliceVar(&o.excludePaths, "exclude", o.excludePaths, "Paths to exclude from monitoring")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

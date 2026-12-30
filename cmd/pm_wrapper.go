@@ -27,7 +27,7 @@ func NewPMCmd(appCtx *app.AppContext) *cobra.Command {
 	_ = appCtx // Reserved for future app context integration
 
 	// Use the external package manager implementation
-	cmd := pmcmd.NewRootCmd()
+	cmd := pmcmd.NewEmbeddedCmd()
 
 	// Customize command metadata for gzh-cli context
 	cmd.Use = "pm"

@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/synclone/discovery"
 )
 
@@ -47,7 +48,7 @@ Examples:
   gz synclone config generate discover --path ~/projects
 
   # Generate configuration with custom output file
-  gz synclone config generate discover --path ~/repos --output my-config.yaml
+  gz synclone config generate discover --path ~/repos --output-file my-config.yaml
 
   # Recursive discovery with custom depth
   gz synclone config generate discover --path ~/workspace --recursive --depth 3
@@ -60,13 +61,14 @@ Examples:
 	}
 
 	cmd.Flags().StringVar(&basePath, "path", ".", "Base path to scan for repositories")
-	cmd.Flags().StringVarP(&outputFile, "output", "o", "synclone-discovered.yaml", "Output configuration file")
+	cmd.Flags().StringVar(&outputFile, "output-file", "synclone-discovered.yaml", "Output configuration file")
 	cmd.Flags().BoolVar(&mergeExisting, "merge-existing", false, "Merge with existing configuration file")
 	cmd.Flags().BoolVar(&recursive, "recursive", true, "Recursively scan subdirectories")
 	cmd.Flags().IntVar(&maxDepth, "depth", 3, "Maximum directory depth for recursive scan")
 	cmd.Flags().StringSliceVar(&ignorePatterns, "ignore", []string{".git", "node_modules", ".venv", "target", "build"}, "Patterns to ignore during discovery")
 	cmd.Flags().BoolVar(&followSymlinks, "follow-symlinks", false, "Follow symbolic links during discovery")
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

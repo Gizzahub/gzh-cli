@@ -12,12 +12,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	devenv "github.com/gizzahub/gzh-cli/cmd/dev-env"
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	_ "github.com/gizzahub/gzh-cli/cmd/doctor"
 	"github.com/gizzahub/gzh-cli/cmd/git"
 	gitsync "github.com/gizzahub/gzh-cli/cmd/git-sync"
 	"github.com/gizzahub/gzh-cli/cmd/ide"
-	netenv "github.com/gizzahub/gzh-cli/cmd/net-env"
 	"github.com/gizzahub/gzh-cli/cmd/profile"
 	"github.com/gizzahub/gzh-cli/cmd/registry"
 	repoconfig "github.com/gizzahub/gzh-cli/cmd/repo-config"
@@ -32,9 +31,6 @@ import (
 )
 
 var (
-	verbose      bool
-	debug        bool
-	quiet        bool
 	debugShell   bool
 	experimental bool
 )
@@ -57,6 +53,7 @@ func newRootCmd(
 	appCtx *app.AppContext,
 	registerExtensions extensionRegistrar,
 ) *cobra.Command {
+	var diagnostics corecli.GlobalFlags
 	cmd := &cobra.Command{
 		Use:   "gz",
 		Short: "개발 환경 및 Git 플랫폼 통합 관리 도구",
@@ -83,9 +80,9 @@ Utility Commands: doctor, version`,
 			cmd.SilenceUsage = true
 
 			// Set global logging configuration based on flags
-			logger.SetGlobalLoggingFlags(verbose, debug, quiet)
+			logger.SetGlobalLoggingFlags(diagnostics.Verbose, diagnostics.Debug, diagnostics.Quiet)
 			// Propagate verbose to env for deep packages that can't import logger
-			if verbose {
+			if diagnostics.Verbose {
 				_ = os.Setenv("GZH_VERBOSE", "1")
 			} else {
 				_ = os.Unsetenv("GZH_VERBOSE")
@@ -102,9 +99,9 @@ Utility Commands: doctor, version`,
 	RegisterShellforgeCmd(appCtx) // Shell config builder (from shellforge_wrapper.go)
 	synclone.RegisterSyncCloneCmd(appCtx)
 	gitsync.RegisterGitSyncCmd(appCtx)
-	devenv.RegisterDevEnvCmd(appCtx)
+	RegisterDevEnvCmd(appCtx)
 	ide.RegisterIDECmd(appCtx)
-	netenv.RegisterNetEnvCmd(appCtx)
+	RegisterNetEnvCmd(appCtx)
 	repoconfig.RegisterRepoConfigCmd(appCtx)
 	profile.RegisterProfileCmd(appCtx)
 	git.RegisterGitCmd(appCtx)
@@ -173,12 +170,17 @@ Utility Commands: doctor, version`,
 
 	// Hide completion command and help command
 	cmd.CompletionOptions.DisableDefaultCmd = true
-	cmd.SetHelpCommand(&cobra.Command{Hidden: true})
+	cmd.InitDefaultHelpCmd()
+	for _, child := range cmd.Commands() {
+		if child.Name() == "help" {
+			child.Hidden = true
+			corecli.DeclareTextOutput(child)
+		}
+	}
 
 	// Add global flags
-	cmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "Enable verbose logging")
-	cmd.PersistentFlags().BoolVar(&debug, "debug", false, "Enable debug logging (shows all log levels)")
-	cmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Suppress all logs except critical errors")
+	corecli.DeclareTextOutput(cmd)
+	corecli.AddGlobalV2Flags(cmd, &diagnostics)
 	cmd.PersistentFlags().BoolVar(&experimental, "experimental", false, "Enable experimental features")
 
 	// Hidden debug shell flag
@@ -258,6 +260,10 @@ func Execute(ctx context.Context, version string) error {
 	}
 
 	rootCmd := NewRootCmd(ctx, version, appCtx)
+
+	if err := corecli.ValidateOutputTree(rootCmd); err != nil {
+		return fmt.Errorf("validate command output: %w", err)
+	}
 
 	// Check if --debug-shell flag is present
 	if slices.Contains(os.Args[1:], "--debug-shell") {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/internal/app"
 	"github.com/gizzahub/gzh-cli/internal/simpleprof"
 )
@@ -50,6 +51,7 @@ Examples:
 	// Add enhanced subcommands
 	cmd.AddCommand(newContinuousCmd())
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -97,6 +99,7 @@ The server provides the following endpoints:
 	}
 
 	cmd.Flags().IntVar(&port, "port", 6060, "Port for pprof HTTP server")
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -126,6 +129,7 @@ func newSimpleCPUCmd() *cobra.Command {
 	}
 
 	cmd.Flags().DurationVar(&duration, "duration", 30*time.Second, "Profiling duration")
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -150,6 +154,7 @@ func newSimpleMemoryCmd() *cobra.Command {
 		},
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -197,6 +202,7 @@ func newSimpleStatsCmd() *cobra.Command {
 		},
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

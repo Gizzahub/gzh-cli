@@ -25,7 +25,7 @@ func TestShellCmdCreation(t *testing.T) {
 	assert.NotNil(t, timeoutFlag)
 	assert.Equal(t, "0s", timeoutFlag.DefValue)
 
-	quietFlag := ShellCmd.Flags().Lookup("quiet")
+	quietFlag := ShellCmd.Flags().Lookup("no-banner")
 	assert.NotNil(t, quietFlag)
 	assert.Equal(t, "false", quietFlag.DefValue)
 

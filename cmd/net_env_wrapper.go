@@ -23,7 +23,7 @@ func NewNetEnvCmd(appCtx *app.AppContext) *cobra.Command {
 	_ = appCtx // Reserved for future app context integration
 
 	// Use the external net-env implementation
-	cmd := netenvcmd.NewRootCmd()
+	cmd := netenvcmd.NewEmbeddedCmd()
 
 	// Customize command metadata for gzh-cli context
 	cmd.Use = "net-env"

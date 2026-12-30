@@ -17,6 +17,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/git/provider"
 )
 
@@ -95,8 +96,7 @@ This command provides safe repository deletion with:
 	cmd.Flags().StringVar(&opts.BackupFormat, "backup-format", "clone", "Backup format (clone, archive, bundle)")
 
 	// Output options
-	cmd.Flags().StringVar(&opts.Format, "format", "table", "Output format (table, json, yaml)")
-	cmd.Flags().BoolVar(&opts.Quiet, "quiet", false, "Suppress output")
+	cmd.Flags().BoolVar(&opts.Quiet, "no-progress", false, "Suppress progress output")
 
 	// Mark required flags
 	cmd.MarkFlagRequired("provider")
@@ -113,6 +113,7 @@ This command provides safe repository deletion with:
 		return nil
 	}
 
+	corecli.DeclareTextOutput(cmd)
 	return cmd
 }
 

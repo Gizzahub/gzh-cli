@@ -341,9 +341,9 @@ Examples:
   gz doctor container --include-security       # Include security analysis
   gz doctor container --container-filter nginx # Filter by container name pattern
   gz doctor container --detailed-analysis      # Comprehensive analysis with recommendations
-  gz doctor container --output diagnostics.json # Save one-shot diagnostics`).
+  gz doctor container --output-file diagnostics.json # Save one-shot diagnostics`).
 		WithExample("gz doctor container --include-stats --include-security").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			return runContainerDiagnosticsWithDependencies(ctx, flags, containerOptions{
 				includeStats:     includeStats,
@@ -373,7 +373,7 @@ Examples:
 	cmd.Flags().StringVar(&containerFilter, "container-filter", "", "Filter containers by name pattern")
 	cmd.Flags().BoolVar(&watchMode, "watch", false, "Unsupported: continuous monitoring returns an error")
 	cmd.Flags().DurationVar(&watchInterval, "watch-interval", 10*time.Second, "Reserved watch interval (watch mode is unsupported)")
-	cmd.Flags().StringVar(&outputFile, "output", "", "Output file for diagnostics results")
+	cmd.Flags().StringVar(&outputFile, "output-file", "", "Output file for diagnostics results")
 	cmd.Flags().BoolVar(&generateReport, "generate-report", false, "Unsupported: comprehensive report generation returns an error")
 	cmd.Flags().BoolVar(&serverMode, "server", false, "Unsupported: HTTP server mode returns an error")
 	cmd.Flags().IntVar(&serverPort, "server-port", 8080, "Reserved HTTP server port (server mode is unsupported)")
@@ -424,7 +424,7 @@ func runContainerDiagnosticsWithDependencies(ctx context.Context, flags *cli.Com
 	if opts.generateReport {
 		return fmt.Errorf("container comprehensive report generation (--generate-report) is not supported")
 	}
-	logger := logger.NewSimpleLogger("doctor-container")
+	logger := logger.NewSimpleLoggerWithWriter("doctor-container", os.Stderr)
 
 	logger.Info(
 		"Starting container diagnostics",
@@ -453,11 +453,10 @@ func runContainerDiagnosticsWithDependencies(ctx context.Context, flags *cli.Com
 	}
 
 	// Display results
-	formatter := cli.NewOutputFormatter(flags.Format)
 
 	switch flags.Format {
 	case "json", "yaml":
-		return formatter.FormatOutput(diagnostics)
+		return flags.PrintDocument(diagnostics)
 	default:
 		return displayContainerDiagnostics(diagnostics, opts)
 	}

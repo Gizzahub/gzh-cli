@@ -69,7 +69,7 @@ Examples:
   gz doctor dev-env --details          # Show detailed tool information
   gz doctor dev-env --check-only       # Only check, don't suggest fixes`).
 		WithExample("gz doctor dev-env --fix --details").
-		WithFormatFlag("table", []string{"table", "json", "yaml"}).
+		WithDocumentOutput().
 		WithRunFuncE(func(ctx context.Context, flags *cli.CommonFlags, args []string) error {
 			return runDevEnvCheck(ctx, flags, devEnvOptions{
 				checkOnly:   checkOnly,
@@ -93,7 +93,7 @@ type devEnvOptions struct {
 }
 
 func runDevEnvCheck(ctx context.Context, flags *cli.CommonFlags, opts devEnvOptions) error {
-	logger := logger.NewSimpleLogger("doctor-dev-env")
+	logger := logger.NewSimpleLoggerWithWriter("doctor-dev-env", os.Stderr)
 
 	workingDir, err := os.Getwd()
 	if err != nil {
@@ -167,11 +167,10 @@ func runDevEnvCheck(ctx context.Context, flags *cli.CommonFlags, opts devEnvOpti
 	}
 
 	// Generate output
-	formatter := cli.NewOutputFormatter(flags.Format)
 
 	switch flags.Format {
 	case "json", "yaml":
-		return formatter.FormatOutput(report)
+		return flags.PrintDocument(report)
 	default:
 		return displayDevEnvResults(report, opts)
 	}

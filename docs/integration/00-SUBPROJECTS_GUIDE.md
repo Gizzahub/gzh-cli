@@ -270,7 +270,7 @@ go install github.com/gizzahub/gzh-cli/cmd/gz@latest
 
 ```bash
 # 설정 빌드
-shellforge build --manifest manifest.yaml --output ~/.zshrc
+shellforge build --manifest manifest.yaml --output-dir ./build
 
 # 검증
 shellforge validate --manifest manifest.yaml
@@ -283,7 +283,7 @@ shellforge backup --file ~/.zshrc --backup-dir ~/.shellforge/backups
 
 ```bash
 # 통합 명령어
-gz shellforge build --manifest manifest.yaml --output ~/.zshrc
+gz shellforge build --manifest manifest.yaml --output-dir ./build
 gz shellforge validate --manifest manifest.yaml
 gz shellforge backup --file ~/.zshrc
 ```

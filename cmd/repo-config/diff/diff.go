@@ -5,14 +5,15 @@ package diff
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"regexp"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/gizzahub/gzh-cli/pkg/config"
 	"github.com/gizzahub/gzh-cli/pkg/github"
 )
@@ -43,11 +44,11 @@ type GlobalFlags struct {
 
 // addGlobalFlags adds common flags to a command.
 func addGlobalFlags(cmd *cobra.Command, flags *GlobalFlags) {
-	cmd.Flags().StringVarP(&flags.Organization, "org", "o", "", "GitHub organization name")
+	cmd.Flags().StringVar(&flags.Organization, "org", "", "GitHub organization name")
 	cmd.Flags().StringVarP(&flags.ConfigFile, "config", "c", "", "Configuration file path")
 	cmd.Flags().StringVarP(&flags.Token, "token", "t", "", "GitHub personal access token")
 	cmd.Flags().BoolVar(&flags.DryRun, "dry-run", false, "Preview changes without applying")
-	cmd.Flags().BoolVarP(&flags.Verbose, "verbose", "v", false, "Verbose output")
+	cmd.Flags().BoolVar(&flags.Verbose, "details", false, "Verbose output")
 	cmd.Flags().IntVar(&flags.Parallel, "parallel", 5, "Number of parallel operations")
 	cmd.Flags().StringVar(&flags.Timeout, "timeout", "30s", "API timeout duration")
 }
@@ -84,7 +85,8 @@ func NewCmd() *cobra.Command {
 	var (
 		flags            GlobalFlags
 		filter           string
-		format           string
+		output           corecli.OutputV2Flags
+		unified          bool
 		showValues       bool
 		impactFilter     string
 		onlyNonCompliant bool
@@ -115,10 +117,14 @@ Output Formats:
 Examples:
   gz repo-config diff --org myorg                # Show all differences
   gz repo-config diff --filter "^api-.*"        # Filter by repository pattern
-  gz repo-config diff --format unified          # Unified diff format
+  gz repo-config diff --unified          # Unified diff format
   gz repo-config diff --show-values             # Include current values`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runDiffCommand(cmd.Context(), flags, filter, format, showValues, impactFilter, onlyNonCompliant, groupByImpact, detailed)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return runDiffCommand(cmd.Context(), cmd.OutOrStdout(), flags, filter, options, unified, showValues, impactFilter, onlyNonCompliant, groupByImpact, detailed)
 		},
 	}
 
@@ -127,7 +133,11 @@ Examples:
 
 	// Add diff-specific flags
 	cmd.Flags().StringVar(&filter, "filter", "", "Filter repositories by name pattern (regex)")
-	cmd.Flags().StringVar(&format, "format", "table", "Output format (table, json, unified)")
+	corecli.AddOutputV2Flags(cmd, &output)
+	cmd.Flags().BoolVar(&unified, "unified", false, "Use unified text diff")
+	for _, flag := range []string{"output", "format", "json", "summary", "full", "pretty", "compact", "llm"} {
+		cmd.MarkFlagsMutuallyExclusive("unified", flag)
+	}
 	cmd.Flags().BoolVar(&showValues, "show-values", false, "Include current values in output")
 	cmd.Flags().StringVar(&impactFilter, "impact", "", "Filter by impact level (low, medium, high)")
 	cmd.Flags().BoolVar(&onlyNonCompliant, "non-compliant", false, "Show only non-compliant configurations")
@@ -138,12 +148,19 @@ Examples:
 }
 
 // runDiffCommand executes the diff command.
-func runDiffCommand(ctx context.Context, flags GlobalFlags, filter, format string, showValues bool, impactFilter string, onlyNonCompliant, groupByImpact, detailed bool) error {
+func runDiffCommand(ctx context.Context, writer io.Writer, flags GlobalFlags, filter string, options corecli.OutputOptions, unified, showValues bool, impactFilter string, onlyNonCompliant, groupByImpact, detailed bool) error {
 	if flags.Organization == "" {
 		return fmt.Errorf("organization is required (use --org flag)")
 	}
 
-	if flags.Verbose {
+	format := options.Format
+	if format == "text" {
+		format = "table"
+	}
+	if unified {
+		format = "unified"
+	}
+	if flags.Verbose && (format == "table" || format == "unified") {
 		fmt.Printf("🔍 Comparing repository configurations for organization: %s\n", flags.Organization)
 
 		if filter != "" {
@@ -153,11 +170,6 @@ func runDiffCommand(ctx context.Context, flags GlobalFlags, filter, format strin
 		fmt.Printf("Format: %s\n", format)
 		fmt.Println()
 	}
-
-	fmt.Printf("📊 Repository Configuration Comparison\n")
-	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-	fmt.Printf("Organization: %s\n", flags.Organization)
-	fmt.Println()
 
 	// Get configuration differences
 	differences, err := getConfigurationDifferences(ctx, flags.Organization, filter, flags.Token, flags.ConfigFile)
@@ -173,6 +185,14 @@ func runDiffCommand(ctx context.Context, flags GlobalFlags, filter, format strin
 	if onlyNonCompliant {
 		differences = filterNonCompliant(differences)
 	}
+
+	if format == "json" || format == "yaml" {
+		return corecli.NewOutput().SetWriter(writer).SetOptions(options).Print(diffDocument(differences))
+	}
+	fmt.Printf("📊 Repository Configuration Comparison\n")
+	fmt.Println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+	fmt.Printf("Organization: %s\n", flags.Organization)
+	fmt.Println()
 
 	// If no differences found, return early
 	if len(differences) == 0 {
@@ -192,8 +212,6 @@ func runDiffCommand(ctx context.Context, flags GlobalFlags, filter, format strin
 		} else {
 			displayDiffTable(differences, showValues)
 		}
-	case "json":
-		displayDiffJSON(differences)
 	case "unified":
 		displayDiffUnified(differences)
 	default:
@@ -272,20 +290,17 @@ func displayDiffTable(differences []ConfigurationDifference, showValues bool) {
 	}
 }
 
-// displayDiffJSON displays differences in JSON format.
-func displayDiffJSON(differences []ConfigurationDifference) {
-	jsonData := map[string]any{
+// diffDocument는 빈 결과도 한 문서로 출력한다.
+func diffDocument(differences []ConfigurationDifference) map[string]any {
+	if differences == nil {
+		differences = []ConfigurationDifference{}
+	}
+	return map[string]any{
 		"differences": differences,
 		"summary": map[string]any{
 			"total_changes":  len(differences),
 			"affected_repos": len(getAffectedRepositories(differences)),
 		},
-	}
-
-	if jsonBytes, err := json.MarshalIndent(jsonData, "", "  "); err != nil {
-		fmt.Printf("Error serializing JSON: %v\n", err)
-	} else {
-		fmt.Println(string(jsonBytes))
 	}
 }
 

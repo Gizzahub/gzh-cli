@@ -12,6 +12,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 func TestNewGCPProjectManager(t *testing.T) {
@@ -423,7 +425,7 @@ func TestGCPProjectManager_Integration(t *testing.T) {
 	// project list, and "we could not ask" is not the same claim as "you have
 	// none" — the difference decides whether the user goes looking for a
 	// missing project or for their login.
-	err = manager.listProjects("table")
+	err = manager.listProjects(corecli.OutputOptions{Format: "table"})
 	if manager.projectsErr != nil {
 		assert.ErrorContains(t, err, "could not list GCP projects")
 	} else {
@@ -443,20 +445,20 @@ func TestGCPProjectManagerUnavailableProjectsAreNotEmpty(t *testing.T) {
 	}
 
 	// gcloud answered and the account owns nothing.
-	assert.NoError(t, mgr.listProjects("table"))
+	assert.NoError(t, mgr.listProjects(corecli.OutputOptions{Format: "table"}))
 
 	// gcloud never answered. The reason has to reach the user, because it is
 	// the only thing that tells them to log in rather than go looking for a
 	// project that was never missing.
 	mgr.projectsErr = fmt.Errorf("gcloud projects list failed: exit status 1: run gcloud auth login")
 
-	err := mgr.listProjects("table")
+	err := mgr.listProjects(corecli.OutputOptions{Format: "table"})
 	require.Error(t, err)
 	assert.ErrorContains(t, err, "gcloud auth login")
 
 	// switch and show read the same map, so they refuse for the same reason.
 	assert.ErrorContains(t, mgr.switchProject("p", false, ""), "could not list GCP projects")
-	assert.ErrorContains(t, mgr.showProject("p", "table"), "could not list GCP projects")
+	assert.ErrorContains(t, mgr.showProject("p", corecli.OutputOptions{Format: "table"}), "could not list GCP projects")
 
 	// The config subcommands never read projects and must stay usable.
 	assert.NoError(t, mgr.listConfigurations())
