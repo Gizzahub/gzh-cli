@@ -730,16 +730,13 @@ func getConfigurationDifferences(ctx context.Context, organization, filter, toke
 		// Get current configuration from GitHub
 		currentConfig, err := client.GetRepositoryConfiguration(ctx, organization, repo.Name)
 		if err != nil {
-			// Log error but continue with other repos
-			fmt.Printf("Warning: Failed to get configuration for %s: %v\n", repo.Name, err)
-			continue
+			return nil, fmt.Errorf("get configuration for %s: %w", repo.Name, err)
 		}
 
 		// Get target configuration from repo config
 		targetSettings, targetSecurity, targetPermissions, exceptions, err := repoConfig.GetEffectiveConfig(repo.Name)
 		if err != nil {
-			fmt.Printf("Warning: Failed to get target configuration for %s: %v\n", repo.Name, err)
-			continue
+			return nil, fmt.Errorf("get target configuration for %s: %w", repo.Name, err)
 		}
 
 		// Find which template applies to this repository

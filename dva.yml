@@ -78,13 +78,14 @@ ci:
         depends_on: [compile-tests]
   profiles:
     check:
+      admission: {mode: when-policy-configured, class: heavy, priority: interactive, wait_timeout: 30m}
       description: Run the local formatting, Markdown, lint, and coverage checks
       timeout: 30m
       steps:
         - name: format
           run: make format-check
         - name: markdown
-          run: make format-md-check
+          run: 'MDFORMAT_BASE="${DVA_BASE:-${MDFORMAT_BASE:-origin/master}}" make format-md-check'
           depends_on: [format]
         - name: markdown-tool-contract
           run: make mdformat-install-test

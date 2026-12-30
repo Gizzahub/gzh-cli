@@ -57,7 +57,11 @@ func newRepoBulkUpdateCmd() *cobra.Command {
 				return err
 			}
 			opts.verbose, _ = cmd.Flags().GetBool("verbose")
-			return opts.run(cmd.Context(), args, options, cmd.OutOrStdout(), cmd.ErrOrStderr())
+			diagnostics := cmd.ErrOrStderr()
+			if quiet, _ := cmd.Flags().GetBool("quiet"); quiet {
+				diagnostics = io.Discard
+			}
+			return opts.run(cmd.Context(), args, options, cmd.OutOrStdout(), diagnostics)
 		},
 	}
 

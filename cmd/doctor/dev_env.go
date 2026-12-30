@@ -209,11 +209,11 @@ func checkGoTool(ctx context.Context) DevEnvResult {
 
 	// Get additional Go environment info
 	result.Details = map[string]any{
-		"GOPATH":      os.Getenv("GOPATH"),
-		"GOROOT":      os.Getenv("GOROOT"),
-		"GOPROXY":     os.Getenv("GOPROXY"),
-		"GOSUMDB":     os.Getenv("GOSUMDB"),
-		"GO111MODULE": os.Getenv("GO111MODULE"),
+		"GOPATH":             os.Getenv("GOPATH"),
+		"GOROOT":             os.Getenv("GOROOT"),
+		"GOPROXY_configured": os.Getenv("GOPROXY") != "",
+		"GOSUMDB_configured": os.Getenv("GOSUMDB") != "",
+		"GO111MODULE":        os.Getenv("GO111MODULE"),
 	}
 
 	return result

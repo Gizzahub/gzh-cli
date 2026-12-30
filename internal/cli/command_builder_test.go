@@ -11,6 +11,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	corecli "github.com/gizzahub/gzh-cli-core/cli"
 )
 
 // MockEnvironment implements env.Environment for testing.
@@ -506,22 +508,14 @@ func TestCommandBuilder_Integration(t *testing.T) {
 
 	cmd := builder.Build()
 
-	// Set some flag values
-	cmd.Flags().Set("org", "test-org")
-	cmd.Flags().Set("token", "test-token")
-	cmd.PersistentFlags().Bool("verbose", true, "verbose")
-	cmd.Flags().Set("format", "yaml")
-
-	// Execute
+	// Persistent diagnostics are inherited when Cobra resolves the subcommand.
+	root := &cobra.Command{Use: "gz"}
+	var diagnostics corecli.GlobalFlags
+	corecli.AddGlobalV2Flags(root, &diagnostics)
+	root.AddCommand(cmd)
 	testArgs := []string{"arg1", "arg2"}
-	err := cmd.RunE(cmd, testArgs)
-
-	require.NoError(t, err)
-	// RunE를 직접 불렀으므로 cmd.Context()가 비어 있고, WithRunFuncE가
-	// 대신 넣어 주는 context.Background()가 온다. 실행 맥락이 제대로
-	// 전해지는지는 아래 TestCommandBuilder_RunFuncEUsesExecutionContext가
-	// Execute를 거쳐서 확인한다. 예전에는 여기서 빌더에 넣어 둔 맥락과
-	// 같은지를 봤는데, 그것이 바로 고친 동작이었다.
+	root.SetArgs(append([]string{cmd.Name(), "--org", "test-org", "--token", "test-token", "--verbose", "--output", "yaml"}, testArgs...))
+	require.NoError(t, root.Execute())
 	assert.NotNil(t, executedCtx)
 	assert.NotNil(t, executedFlags)
 	assert.Equal(t, "test-org", executedFlags.Organization)

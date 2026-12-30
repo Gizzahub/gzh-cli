@@ -4,6 +4,7 @@
 package validate
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -112,8 +113,16 @@ func validateDocument(out io.Writer, flags GlobalFlags, strict bool, options cor
 	switch format {
 	case "table":
 		renderErr = displayValidationTable(out, results)
-	case "json", "yaml":
+	case "json":
 		renderErr = corecli.NewOutput().SetWriter(out).SetOptions(options).Print(results)
+	case "yaml":
+		// The YAML encoder formats write errors as strings. Write the encoded
+		// document separately to preserve the original error for errors.Is.
+		var doc bytes.Buffer
+		renderErr = corecli.NewOutput().SetWriter(&doc).SetOptions(options).Print(results)
+		if renderErr == nil {
+			_, renderErr = doc.WriteTo(out)
+		}
 	}
 	if renderErr != nil {
 		return fmt.Errorf("failed to render validation results: %w", renderErr)

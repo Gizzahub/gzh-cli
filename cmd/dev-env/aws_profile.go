@@ -148,12 +148,12 @@ func (m *AWSProfileManager) loadProfiles() error { //nolint:gocognit,gocyclo // 
 			profile.SSORegion = key.String()
 		}
 
-		if key, err := section.GetKey("credential_process"); err == nil {
-			profile.CredentialProcess = key.String()
+		if key, err := section.GetKey("credential_process"); err == nil && key.String() != "" {
+			profile.CredentialProcess = "[configured]"
 		}
 
-		if key, err := section.GetKey("external_id"); err == nil {
-			profile.ExternalID = key.String()
+		if key, err := section.GetKey("external_id"); err == nil && key.String() != "" {
+			profile.ExternalID = "[configured]"
 		}
 
 		if key, err := section.GetKey("duration_seconds"); err == nil {

@@ -165,7 +165,14 @@ func (b *CommandBuilder) WithRunFuncE(runFunc func(ctx context.Context, flags *C
 			ctx = context.Background()
 		}
 
-		b.flags.Verbose, _ = cmd.Flags().GetBool("verbose")
+		b.flags.Verbose = false
+		if cmd.Flags().Lookup("verbose") != nil {
+			verbose, err := cmd.Flags().GetBool("verbose")
+			if err != nil {
+				return err
+			}
+			b.flags.Verbose = verbose
+		}
 		b.flags.Writer = cmd.OutOrStdout()
 		if b.output != nil {
 			options, err := b.output.Resolve()

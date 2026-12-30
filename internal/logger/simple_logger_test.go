@@ -39,12 +39,8 @@ func TestSimpleLogger_LogLevels(t *testing.T) {
 	SetGlobalLoggingFlags(false, true, false)
 	defer SetGlobalLoggingFlags(false, false, false) // Reset after test
 
-	// Capture stdout
-	old := os.Stdout
-	r, w, _ := os.Pipe()
-	os.Stdout = w
-
-	logger := NewSimpleLogger("test")
+	var buf bytes.Buffer
+	logger := NewSimpleLoggerWithWriter("test", &buf)
 
 	tests := []struct {
 		name     string
@@ -80,17 +76,8 @@ func TestSimpleLogger_LogLevels(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Reset the pipe
-			r, w, _ = os.Pipe()
-			os.Stdout = w
-
+			buf.Reset()
 			tt.logFunc(tt.message)
-
-			w.Close()
-			os.Stdout = old
-
-			var buf bytes.Buffer
-			io.Copy(&buf, r)
 			output := buf.String()
 
 			assert.Contains(t, output, tt.expected)
@@ -341,10 +328,10 @@ func TestGlobalLoggerFunctions(t *testing.T) {
 	SetGlobalLoggingFlags(false, true, false)
 	defer SetGlobalLoggingFlags(false, false, false)
 
-	// Capture stdout
-	old := os.Stdout
-	r, w, _ := os.Pipe()
-	os.Stdout = w
+	previous := globalSimpleLogger
+	t.Cleanup(func() { SetGlobalSimpleLogger(previous) })
+	var buf bytes.Buffer
+	SetGlobalSimpleLogger(NewSimpleLoggerWithWriter("global", &buf))
 
 	// Test global logging functions
 	SimpleDebug("debug message")
@@ -353,11 +340,6 @@ func TestGlobalLoggerFunctions(t *testing.T) {
 	SimpleError("error message")
 	SimpleErrorWithStack(fmt.Errorf("test error"), "error with stack")
 
-	w.Close()
-	os.Stdout = old
-
-	var buf bytes.Buffer
-	io.Copy(&buf, r)
 	output := buf.String()
 
 	assert.Contains(t, output, "DEBUG")
@@ -454,7 +436,7 @@ func TestSimpleLogger_ConfigurationScenarios(t *testing.T) {
 		{"default", false, false, false, "ERROR", false, false, false, true},
 		{"verbose", true, false, false, "INFO", true, false, true, true},
 		{"debug", false, true, false, "DEBUG", true, true, true, true},
-		{"quiet", false, false, true, "ERROR", false, false, false, true},
+		{"quiet", false, false, true, "WARN", false, false, true, true},
 	}
 
 	for _, test := range tests {

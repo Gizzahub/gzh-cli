@@ -213,8 +213,8 @@ type SetupStep struct {
 	Critical    bool
 	Optional    bool
 	Platform    string                     // "all", "linux", "darwin", "windows"
-	Condition   func(context.Context) bool // Optional condition check
-	PostCheck   func(context.Context) bool // Optional verification after execution
+	Condition   func(context.Context) bool `json:"-" yaml:"-"` // Optional condition check
+	PostCheck   func(context.Context) bool `json:"-" yaml:"-"` // Optional verification after execution
 }
 
 func getDevSetupSteps() []SetupStep {

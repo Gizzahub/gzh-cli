@@ -57,12 +57,12 @@ Codex (`CODEX_THREAD_ID`), Claude Code (`CLAUDECODE=1`) and the supported
 `AI_AGENT` values `codex`, `claude`, `hermes`, `opencode` and `gemini`
 select that preset automatically.
 
-| Invocation | Result |
-| --- | --- |
-| `gz version --json` | Full JSON with indentation |
-| `gz version --json --compact` | Full JSON on one line |
-| `gz version --summary` | Summary JSON with indentation |
-| `gz version --llm` | Summary JSON on one line |
+| Invocation                    | Result                        |
+| ----------------------------- | ----------------------------- |
+| `gz version --json`           | Full JSON with indentation    |
+| `gz version --json --compact` | Full JSON on one line         |
+| `gz version --summary`        | Summary JSON with indentation |
+| `gz version --llm`            | Summary JSON on one line      |
 
 The same presets apply to document queries such as `ide status`,
 `dev-env status`, `repo-config validate`, `git repo list`, and
@@ -77,21 +77,21 @@ output contracts. Use `--output text` for `dev-env status --watch`,
 Report files keep their own serialization. Use `--output-file` for a file
 path and `--output-dir` for a directory.
 
-| Previous invocation | Current invocation |
-| --- | --- |
-| `gz synclone github --org team` | `gz synclone github --org team` |
-| `gz synclone config validate -f sync.yaml` | `gz synclone config validate --file sync.yaml` |
-| `gz synclone config validate --format quiet` | `gz synclone config validate --exit-only` |
-| `gz synclone config convert -o out.yaml` | `gz synclone config convert --output-file out.yaml` |
-| `gz git-sync config generate --full` | `gz git-sync config generate --all-fields` |
-| `gz git repo list --format csv` | `gz git repo list --csv` |
-| `gz git repo list --quiet --verbose` | `gz git repo list --no-headers --details` |
-| `gz git repo clone --format json` | `gz git repo clone --progress-format json` for the event stream |
-| `gz repo-config diff --format unified` | `gz repo-config diff --unified` |
-| `gz repo-config template show security --format yaml` | `gz repo-config template show security --template-format yaml` |
-| `gz doctor metrics --output report.json` | `gz doctor metrics --output-file report.json` |
-| `gz ide status --verbose` | `gz ide status --details` |
-| `gz shell --quiet` | `gz shell --no-banner` |
+| Previous invocation                                   | Current invocation                                              |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `gz synclone github --org team`                       | `gz synclone github --org team`                                 |
+| `gz synclone config validate -f sync.yaml`            | `gz synclone config validate --file sync.yaml`                  |
+| `gz synclone config validate --format quiet`          | `gz synclone config validate --exit-only`                       |
+| `gz synclone config convert -o out.yaml`              | `gz synclone config convert --output-file out.yaml`             |
+| `gz git-sync config generate --full`                  | `gz git-sync config generate --all-fields`                      |
+| `gz git repo list --format csv`                       | `gz git repo list --csv`                                        |
+| `gz git repo list --quiet --verbose`                  | `gz git repo list --no-headers --details`                       |
+| `gz git repo clone --format json`                     | `gz git repo clone --progress-format json` for the event stream |
+| `gz repo-config diff --format unified`                | `gz repo-config diff --unified`                                 |
+| `gz repo-config template show security --format yaml` | `gz repo-config template show security --template-format yaml`  |
+| `gz doctor metrics --output report.json`              | `gz doctor metrics --output-file report.json`                   |
+| `gz ide status --verbose`                             | `gz ide status --details`                                       |
+| `gz shell --quiet`                                    | `gz shell --no-banner`                                          |
 
 Use `--force` for a force operation. Standard `--output text` selects
 human-readable tables. The basic audit command displays its requested

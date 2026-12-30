@@ -89,7 +89,7 @@ func TestApplyHelpAndFlagsRemainAvailable(t *testing.T) {
 	command.SetArgs([]string{"--help"})
 	require.NoError(t, command.Execute())
 	require.Contains(t, command.Long, "currently unsupported")
-	for _, name := range []string{"org", "config", "token", "dry-run", "verbose", "parallel", "timeout", "filter", "template", "interactive", "force"} {
-		require.NotNil(t, command.Flags().Lookup(name))
+	for _, name := range []string{"org", "config", "token", "dry-run", "details", "parallel", "timeout", "filter", "template", "interactive", "force"} {
+		require.NotNil(t, command.Flags().Lookup(name), name)
 	}
 }
