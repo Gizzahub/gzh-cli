@@ -12,7 +12,7 @@ This guide covers the installation and initial setup of gzh-cli (`gz`).
 
 ### Build from Source
 
-Use the [source checkout and build commands](../../README.md#설치).
+Use the [source checkout and build commands](../../README.md#%EC%84%A4%EC%B9%98).
 For the Make installation directory and its `BINDIR` override, see
 [Build Output](../.claude-context/build-guide.md#build-output).
 Add that directory to your PATH before verifying the command.

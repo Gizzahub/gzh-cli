@@ -2,7 +2,7 @@
 
 ## Build & Development
 
-Follow [source installation](../../README.md#설치) for the initial checkout
+Follow [source installation](../../README.md#%EC%84%A4%EC%B9%98) for the initial checkout
 and bootstrap. In an existing checkout, `make build` builds the CLI locally.
 See [Build Output](#build-output) for installation options.
 

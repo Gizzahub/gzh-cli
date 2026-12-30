@@ -21,7 +21,7 @@ Comprehensive development documentation for contributors and maintainers of gzh-
 ### Development Setup
 
 Follow [Build from Source](../10-getting-started/10-installation.md#build-from-source)
-and verify the installed binary. Then [install the Git hooks](../../README.md#pre-commit-훅)
+and verify the installed binary. Then [install the Git hooks](../../README.md#pre-commit-%ED%9B%85)
 and run the [initial tests](../.claude-context/testing-guide.md#running-tests).
 
 ## 📚 Development Documentation
@@ -52,7 +52,7 @@ for the edit, check and rebuild cycle. Review any formatting changes before stag
 
 ### Pre-commit Workflow
 
-The [hook guide](../../README.md#pre-commit-훅) covers installation and manual checks.
+The [hook guide](../../README.md#pre-commit-%ED%9B%85) covers installation and manual checks.
 After a failed hook, fix the reported issues and stage only the intended changes.
 
 ### Testing Workflow
